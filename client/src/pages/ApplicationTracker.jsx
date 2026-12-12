@@ -38,6 +38,7 @@ function formatDate(value) {
 function ApplicationTracker() {
   const [applications, setApplications] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, pages: 1, total: 0 });
+  const [summary, setSummary] = useState({ total: 0, byStatus: {}, upcomingDeadlines: 0, active: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -58,6 +59,12 @@ function ApplicationTracker() {
       });
       setApplications(response.data.applications || []);
       setPagination(response.data.pagination || { page: 1, pages: 1, total: 0 });
+      try {
+        const summaryResponse = await api.get("/applications/summary");
+        setSummary(summaryResponse.data.summary || { total: 0, byStatus: {}, upcomingDeadlines: 0, active: 0 });
+      } catch {
+        // The application list remains usable if summary analytics are temporarily unavailable.
+      }
     } catch (err) {
       setError(err.response?.data?.message || "Unable to load applications. Please try again.");
     } finally {
@@ -153,10 +160,10 @@ function ApplicationTracker() {
       {notice && !showForm && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</p>}
 
       <section className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <SummaryCard label="Total results" value={pagination.total || 0} />
-        <SummaryCard label="Applied on page" value={counts.applied || 0} />
-        <SummaryCard label="Interviews on page" value={counts.interview || 0} />
-        <SummaryCard label="Offers on page" value={counts.offer || 0} />
+        <SummaryCard label="Total applications" value={summary.total || 0} />
+        <SummaryCard label="Applied" value={counts.applied || 0} />
+        <SummaryCard label="Interviews" value={counts.interview || 0} />
+        <SummaryCard label="Offers" value={counts.offer || 0} />
       </section>
 
       <section className="mb-6 rounded-2xl border border-[#F1D5E0] bg-white p-4 shadow-sm">
