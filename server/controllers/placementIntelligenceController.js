@@ -71,7 +71,8 @@ export const getPlacementIntelligence = async (req, res) => {
         { upsert: true, new: true, setDefaultsOnInsert: true }
       )
     ));
-    const persistedMissions = missionDocs.map((mission) => ({
+    const todayMissions = await PlacementMission.find({ userId, dayKey }).sort({ priority: 1, createdAt: 1 }).lean();
+    const persistedMissions = todayMissions.map((mission) => ({
       id: mission.missionId, title: mission.title, detail: mission.detail,
       action: mission.action, href: mission.href, priority: mission.priority,
       status: mission.status, completedAt: mission.completedAt,
