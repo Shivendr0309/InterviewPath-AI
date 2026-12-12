@@ -579,198 +579,91 @@ function MockInterview() {
   // ============================================================
 
   if (question) {
-    const progress =
-      (questionNumber / Number(questionCount)) * 100;
+    const progress = (questionNumber / Number(questionCount)) * 100;
 
     return (
-      <div className="min-h-screen bg-[#FFFBFC] px-4 py-8 md:py-10">
-        <div className="max-w-5xl mx-auto">
-
-          {/* HEADER */}
-          <div className="flex items-center justify-between mb-8">
-
-            <button
-              onClick={() => navigate(-1)}
-              className="inline-flex items-center gap-2 text-gray-500 hover:text-[#A53860] transition"
-            >
-              <FaArrowLeft />
-              Exit Interview
+      <div className="h-[100dvh] overflow-hidden bg-[#FFFBFC] text-gray-900">
+        <div className="mx-auto flex h-full max-w-6xl flex-col px-4 py-3 sm:px-6 lg:px-8">
+          <header className="flex shrink-0 items-center justify-between border-b border-[#F1D5E0] pb-3">
+            <button onClick={() => navigate(-1)} className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-[#670D2F] transition hover:bg-[#FCE5ED]">
+              <FaArrowLeft /> Exit Interview
             </button>
-
-            <span className="text-sm font-semibold text-gray-500">
-              QUESTION{" "}
-              {String(questionNumber).padStart(2, "0")}
-              {" / "}
-              {String(questionCount).padStart(2, "0")}
+            <span className="rounded-full border border-[#F1D5E0] bg-white px-3 py-1.5 text-xs font-bold tracking-wide text-[#670D2F]">
+              QUESTION {String(questionNumber).padStart(2, "0")} / {String(questionCount).padStart(2, "0")}
             </span>
+          </header>
 
-          </div>
-
-          {/* PROGRESS */}
-          <div className="mb-10">
-
-            <div className="flex justify-between text-xs text-gray-400 mb-2">
-              <span>Interview Progress</span>
-              <span>{Math.round(progress)}%</span>
+          <section className="shrink-0 py-4">
+            <div className="mb-2 flex items-center justify-between text-xs">
+              <span className="font-semibold text-gray-600">Interview progress</span>
+              <span className="font-bold tabular-nums text-[#670D2F]">{Math.round(progress)}%</span>
             </div>
-
-            <div className="w-full h-2 bg-[#F1D5E0] rounded-full overflow-hidden">
-              <div
-                className="h-full bg-[#A53860] rounded-full transition-all duration-500"
-                style={{
-                  width: `${Math.min(progress, 100)}%`,
-                }}
-              />
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[#F1D5E0]">
+              <div className="h-full rounded-full bg-[#A53860] transition-all duration-500" style={{ width: `${Math.min(progress, 100)}%` }} />
             </div>
+          </section>
 
+          <div className="mb-3 flex shrink-0 flex-wrap items-center gap-2">
+            {[interviewType, questionType, difficulty].map((item) => (
+              <span key={item} className="rounded-full border border-[#F1D5E0] bg-[#FCE5ED] px-3 py-1.5 text-[11px] font-bold text-[#670D2F]">{item}</span>
+            ))}
+            <span className="ml-auto hidden text-[11px] text-gray-400 sm:inline">Take your time and choose your best answer.</span>
           </div>
 
-          {/* INTERVIEW CONTEXT */}
-          <div className="flex flex-wrap gap-2 mb-5">
-
-            <span className="px-3 py-1.5 rounded-full bg-[#FCE5ED] text-[#670D2F] text-xs font-semibold">
-              {interviewType}
-            </span>
-
-            <span className="px-3 py-1.5 rounded-full bg-[#FFF0F5] text-[#A53860] text-xs font-semibold">
-              {questionType}
-            </span>
-
-            <span className="px-3 py-1.5 rounded-full bg-[#FCE5ED] text-[#670D2F] text-xs font-semibold">
-              {difficulty}
-            </span>
-
-          </div>
-
-          {/* QUESTION */}
-          <div className="bg-white border border-[#F1D5E0] rounded-3xl shadow-sm p-6 md:p-10">
-
-            <p className="text-sm uppercase tracking-wider text-[#A53860] font-bold mb-4">
-              Interview Question
-            </p>
-
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900 leading-relaxed">
-              {question}
-            </h1>
-
-            {/* MCQ */}
-            {questionType === "MCQ" && (
-              <div className="mt-8 space-y-3">
-
-                {options.length > 0 ? (
-                  options.map((option, index) => (
-                    <button
-                      key={index}
-                      type="button"
-                      disabled={loading}
-                      onClick={() => {
-                        setAnswer(option);
-                        setError("");
-                      }}
-                      className={`w-full text-left p-4 rounded-xl border transition ${
-                        answer === option
-                          ? "border-[#A53860] bg-[#FFF7FA] text-[#670D2F]"
-                          : "border-[#F1D5E0] hover:border-[#A53860] bg-white"
-                      }`}
-                    >
-
-                      <div className="flex items-center gap-4">
-
-                        <span
-                          className={`w-9 h-9 flex items-center justify-center rounded-full font-semibold text-sm ${
-                            answer === option
-                              ? "bg-[#670D2F] text-white"
-                              : "bg-gray-100 text-gray-600"
-                          }`}
-                        >
-                          {String.fromCharCode(
-                            65 + index
-                          )}
-                        </span>
-
-                        <span>
-                          {option}
-                        </span>
-
-                      </div>
-
-                    </button>
-                  ))
-                ) : (
-                  <p className="text-gray-500">
-                    No MCQ options were returned.
-                  </p>
-                )}
-
+          <main className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-2xl border border-[#F1D5E0] bg-white shadow-sm">
+            <div className="shrink-0 border-b border-[#FCE5ED] px-5 py-5 sm:px-7 sm:py-6">
+              <div className="mb-3 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#A53860]">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FCE5ED]"><FaRobot /></span>
+                Interview question
               </div>
-            )}
+              <h1 className="max-w-5xl text-xl font-bold leading-snug text-[#3A0519] sm:text-2xl lg:text-[28px]">{question}</h1>
+            </div>
 
-            {/* DESCRIPTIVE */}
-            {questionType !== "MCQ" &&
-              questionType !== "Coding" && (
-                <textarea
-                  value={answer}
-                  onChange={(e) => {
-                    setAnswer(e.target.value);
-                    setError("");
-                  }}
-                  rows={9}
-                  placeholder="Type your answer here..."
-                  className="w-full mt-8 border border-[#F1D5E0] rounded-2xl p-5 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#A53860] resize-none"
-                />
+            <div className="flex-1 px-5 py-4 sm:px-7 sm:py-5">
+              {questionType === "MCQ" && (
+                <div className="grid grid-cols-1 gap-2.5">
+                  {options.length > 0 ? options.map((option, index) => (
+                    <button key={index} type="button" disabled={loading} onClick={() => { setAnswer(option); setError(""); }} className={`group flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left text-sm transition sm:px-4 sm:py-3.5 ${answer === option ? "border-[#A53860] bg-[#FFF7FA] text-[#670D2F] ring-1 ring-[#EF88AD]" : "border-[#F1D5E0] bg-white text-gray-700 hover:border-[#A53860] hover:bg-[#FFFBFC]"}`}>
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${answer === option ? "bg-[#670D2F] text-white" : "bg-[#F5F5F5] text-gray-600 group-hover:bg-[#FCE5ED] group-hover:text-[#670D2F]"}`}>{String.fromCharCode(65 + index)}</span>
+                      <span className="pt-1 leading-relaxed">{option}</span>
+                    </button>
+                  )) : <p className="rounded-xl border border-[#F1D5E0] bg-[#FFFBFC] p-4 text-sm text-gray-500">No MCQ options were returned.</p>}
+                </div>
               )}
 
-            {/* CODING */}
-            {questionType === "Coding" && (
-              <textarea
-                value={answer}
-                onChange={(e) => {
-                  setAnswer(e.target.value);
-                  setError("");
-                }}
-                rows={16}
-                placeholder="// Write your code here..."
-                className="w-full mt-8 bg-gray-900 text-green-300 border border-gray-700 rounded-2xl p-5 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-[#A53860] resize-none"
-              />
-            )}
-
-            {error && (
-              <p className="text-red-500 text-sm mt-4">
-                {error}
-              </p>
-            )}
-
-            {/* ACTION */}
-            <button
-              onClick={submitAnswer}
-              disabled={
-                loading || !answer.trim()
-              }
-              className="w-full mt-6 bg-[#670D2F] hover:bg-[#3A0519] text-white py-4 rounded-2xl font-bold transition disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {loading
-                ? "Saving Answer..."
-                : questionNumber >= Number(questionCount)
-                ? "Finish Interview"
-                : "Submit Answer →"}
-            </button>
-
-            {history.length > 0 &&
-              questionNumber <
-                Number(questionCount) && (
-                <button
-                  onClick={finishInterviewEarly}
-                  disabled={loading}
-                  className="w-full mt-3 bg-gray-900 hover:bg-black text-white py-4 rounded-2xl font-semibold transition disabled:opacity-50"
-                >
-                  {loading
-                    ? "Generating Final Report..."
-                    : "Finish Interview Early"}
-                </button>
+              {questionType !== "MCQ" && questionType !== "Coding" && (
+                <div>
+                  <label className="mb-2 block text-xs font-bold text-[#670D2F]">Your answer</label>
+                  <textarea value={answer} onChange={(e) => { setAnswer(e.target.value); setError(""); }} rows={7} placeholder="Structure your thoughts and type your answer here..." className="w-full resize-y rounded-xl border border-[#F1D5E0] bg-[#FFFBFC] p-4 text-sm leading-relaxed text-gray-800 outline-none transition focus:border-[#A53860] focus:ring-2 focus:ring-[#FCE5ED]" />
+                </div>
               )}
 
-          </div>
+              {questionType === "Coding" && (
+                <div>
+                  <label className="mb-2 block text-xs font-bold text-[#670D2F]">Code editor</label>
+                  <textarea value={answer} onChange={(e) => { setAnswer(e.target.value); setError(""); }} rows={12} placeholder="// Write your code here..." spellCheck={false} className="w-full resize-y rounded-xl border border-gray-700 bg-[#1F2937] p-4 font-mono text-sm leading-relaxed text-green-300 outline-none focus:ring-2 focus:ring-[#A53860]" />
+                </div>
+              )}
+            </div>
 
+            <div className="shrink-0 border-t border-[#FCE5ED] bg-[#FFFBFC] px-5 py-3 sm:px-7">
+              {error && <p role="alert" className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">{error}</p>}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="hidden text-[11px] text-gray-400 sm:block">{questionType === "MCQ" ? "Select one option to continue." : "Review your answer before submitting."}</p>
+                <div className="ml-auto flex flex-wrap items-center gap-2">
+                  {history.length > 0 && questionNumber < Number(questionCount) && (
+                    <button onClick={finishInterviewEarly} disabled={loading} className="rounded-xl border border-[#F1D5E0] bg-white px-4 py-2.5 text-xs font-semibold text-[#670D2F] transition hover:bg-[#FCE5ED] disabled:opacity-50">
+                      {loading ? "Preparing report..." : "Finish early"}
+                    </button>
+                  )}
+                  <button onClick={submitAnswer} disabled={loading || !answer.trim()} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#670D2F] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#3A0519] disabled:cursor-not-allowed disabled:opacity-50">
+                    {loading ? "Saving answer..." : questionNumber >= Number(questionCount) ? "Finish interview" : "Submit answer"} <FaChevronRight />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </main>
+          <p className="shrink-0 pt-2 text-center text-[10px] text-gray-400">Your progress is saved as you submit each answer.</p>
         </div>
       </div>
     );
