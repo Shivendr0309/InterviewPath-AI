@@ -179,6 +179,7 @@ function ResumeAnalyzer() {
       </div>
     </main>
   );
+}
 
 function HeroBenefit({ icon, title, description }) {
   return <div className="flex items-start gap-3"><div className="w-10 h-10 shrink-0 rounded-full bg-[#FCE5ED] text-[#A53860] flex items-center justify-center">{icon}</div><div><h3 className="font-bold text-sm">{title}</h3><p className="text-xs text-gray-500 mt-1">{description}</p></div></div>;
