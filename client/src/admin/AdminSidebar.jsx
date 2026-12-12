@@ -23,16 +23,16 @@ const handleLogout = () => {
   ];
 
   return (
-    <aside className="fixed left-0 top-0 z-50 h-screen w-[250px] bg-white border-r border-gray-200 flex flex-col">
+    <aside className="fixed left-0 top-0 z-50 h-screen w-[250px] bg-[#3A0519] text-white border-r border-white/10 flex flex-col">
 
       {/* Logo */}
-      <div className="px-6 py-5 border-b border-gray-200">
+      <div className="px-6 py-5 border-b border-white/10">
 
-        <h1 className="text-xl font-bold text-[#3A0519]">
+        <h1 className="text-xl font-bold text-white">
           InterviewPath AI
         </h1>
 
-        <p className="text-xs text-gray-500 mt-1">
+        <p className="text-xs text-white/45 mt-1">
           ADMIN PANEL
         </p>
 
@@ -50,8 +50,8 @@ const handleLogout = () => {
             className={({ isActive }) =>
               `block px-4 py-3 rounded-lg text-sm font-medium transition ${
                 isActive
-                  ? "bg-[#3A0519] text-white"
-                  : "text-gray-700 hover:bg-[#FFF7FA] hover:text-[#3A0519]"
+                  ? "bg-[#A53860] text-white shadow-sm"
+                  : "text-white/75 hover:bg-white/10 hover:text-white"
               }`
             }
           >
@@ -63,7 +63,7 @@ const handleLogout = () => {
       </nav>
 
       {/* Bottom */}
-      <div className="border-t border-gray-200 p-3 space-y-1">
+      <div className="border-t border-white/10 p-3 space-y-1">
 
         <NavLink
           to="/admin/settings"
@@ -84,7 +84,7 @@ const handleLogout = () => {
             `block px-4 py-3 rounded-lg text-sm ${
               isActive
                 ? "bg-[#3A0519] text-white"
-                : "text-gray-700 hover:bg-[#FFF7FA]"
+                : "text-white/75 hover:bg-white/10 hover:text-white"
             }`
           }
         >
@@ -93,7 +93,7 @@ const handleLogout = () => {
 
        <button
   onClick={handleLogout}
-  className="w-full text-left px-4 py-3 rounded-lg text-sm text-gray-700 hover:bg-[#FFF7FA] hover:text-[#670D2F]"
+  className="w-full text-left px-4 py-3 rounded-lg text-sm text-white/75 hover:bg-white/10 hover:text-white"
 >
   Logout
 </button>
