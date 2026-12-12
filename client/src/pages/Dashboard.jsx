@@ -37,6 +37,8 @@ function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const navigate = useNavigate();
 
@@ -215,13 +217,19 @@ function Dashboard() {
     {
       name: "Interview Community",
       path: "/interview-community",
-      icon: <FaUsers   const [searchQuery, setSearchQuery] = useState("");
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+      icon: <FaUsers />,
+    },
+    {
+      name: "Interview History",
+      path: "/history",
+      icon: <FaHistory />,
+    },
+  ];
 
   const recentItems = [
     ...(latestInterviewRole ? [{ icon: <FaMicrophone />, title: `Mock interview · ${latestInterviewRole}`, detail: latestInterviewScore !== null ? `Latest score: ${latestInterviewScore}/10` : "Interview session recorded", to: "/history" }] : []),
     ...(dashboardData?.resume ? [{ icon: <FaFileAlt />, title: "Resume analysis", detail: atsScore > 0 ? `ATS score: ${atsScore}/100` : "Resume uploaded", to: "/resume-analyzer" }] : []),
-    ...(studyPlanExists ? [{ icon: <FaCalendarAlt />, title: `Study plan · ${studyPlanTopic || "Your roadmap"}`, detail: `${studyPlanDays} days · ${studyPlanHours} hours/day`, to: "/study-planner" }] : []),
+    ...(studyPlanExists ? [{ icon: <FaRoute />, title: `Study plan · ${studyPlanTopic || "Your roadmap"}`, detail: `${studyPlanDays} days · ${studyPlanHours} hours/day`, to: "/study-planner" }] : []),
   ];
 
   const nextSteps = [
@@ -370,6 +378,8 @@ function Dashboard() {
       </main>
     </div>
   );
+}
+
 function MetricCard({ icon, label, value, detail, to }) {
   return (
     <Link to={to} className="group flex min-w-0 items-center gap-3 rounded-2xl border border-[#F1D5E0] bg-white p-4 shadow-[0_3px_14px_rgba(58,5,25,0.03)] transition hover:-translate-y-0.5 hover:border-[#E7B9CB] hover:shadow-md">
@@ -390,3 +400,4 @@ function QuickTool({ to, icon, title, description }) {
   );
 }
 
+export default Dashboard;
