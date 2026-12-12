@@ -798,175 +798,135 @@ function MockInterview() {
     setError("");
   };
 
+  const presets = [
+    { title: "MERN Stack", subtitle: "React · Node · MongoDB", icon: <FaCode />, role: "MERN Stack Developer", type: "Technical", format: "Descriptive", focus: ["JavaScript", "React", "Node.js", "MongoDB"] },
+    { title: "DSA & Coding", subtitle: "Algorithms · Problem solving", icon: <FaLayerGroup />, role: "Software Developer", type: "Coding", format: "Coding", focus: ["DSA"] },
+    { title: "HR & Behavioural", subtitle: "Communication · Culture fit", icon: <FaGraduationCap />, role: "Software Engineer", type: "Behavioral", format: "Descriptive", focus: [] },
+    { title: "System Design", subtitle: "Architecture · Scalability", icon: <FaChartLine />, role: "Software Engineer", type: "System Design", format: "Descriptive", focus: ["System Design"] },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#FFFBFC] px-4 py-7 md:px-6 md:py-10">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between mb-8">
-          <button onClick={() => navigate(-1)} className="inline-flex items-center gap-2 text-gray-500 hover:text-[#A53860] transition font-medium">
+    <div className="h-[100dvh] overflow-hidden bg-[#FFFBFC] text-gray-900">
+      <div className="mx-auto flex h-full max-w-7xl flex-col px-4 py-3 sm:px-6 lg:px-8">
+        <header className="flex shrink-0 items-center justify-between border-b border-[#F1D5E0] pb-3">
+          <button onClick={() => navigate(-1)} className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-[#670D2F] transition hover:bg-[#FCE5ED]">
             <FaArrowLeft /> Back
           </button>
-          <span className="inline-flex items-center gap-2 bg-white border border-[#F1D5E0] text-[#670D2F] px-4 py-2 rounded-full shadow-sm font-semibold text-sm">
-            <FaRobot /> AI Powered
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#F1D5E0] bg-white px-3 py-1.5 text-xs font-semibold text-[#670D2F]">
+            <span className="h-2 w-2 rounded-full bg-[#A53860]" /> AI-powered mock interview
           </span>
+        </header>
+
+        <div className="flex shrink-0 flex-wrap items-end justify-between gap-3 py-3">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#A53860]">Practice · Improve · Succeed</p>
+            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#3A0519] sm:text-3xl">Prepare for your <span className="text-[#A53860]">next interview.</span></h1>
+            <p className="mt-1 text-xs text-gray-500 sm:text-sm">Build a focused session around your target role, skills and experience.</p>
+          </div>
+          <div className="flex flex-wrap gap-2 text-[11px] font-semibold text-[#670D2F]">
+            <span className="rounded-full bg-[#FCE5ED] px-3 py-1.5"><FaCheck className="mr-1 inline" /> Role-specific questions</span>
+            <span className="rounded-full bg-[#FCE5ED] px-3 py-1.5"><FaChartLine className="mr-1 inline" /> Detailed AI feedback</span>
+          </div>
         </div>
 
-        <section className="relative overflow-hidden rounded-3xl bg-white border border-[#F1D5E0] p-6 md:p-9 mb-8">
-          <div className="absolute -right-16 -top-24 w-72 h-72 rounded-full bg-[#FFF0F5]" />
-          <div className="relative max-w-3xl">
-            <p className="text-xs md:text-sm font-bold tracking-[0.2em] uppercase text-[#A53860] mb-3">Practice · Improve · Succeed</p>
-            <h1 className="text-3xl md:text-5xl font-bold text-gray-900 leading-tight">
-              Your next interview starts <span className="text-[#A53860]">here.</span>
-            </h1>
-            <p className="text-gray-600 mt-4 text-base md:text-lg max-w-2xl">
-              Build a realistic practice session tailored to your target role, job description and experience.
-            </p>
-            <div className="flex flex-wrap gap-3 mt-6 text-sm">
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#FFF7FA] text-[#670D2F] px-3 py-2 font-semibold"><FaCheck /> Resume-aware questions</span>
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#FFF7FA] text-[#670D2F] px-3 py-2 font-semibold"><FaChartLine /> Detailed AI feedback</span>
-            </div>
+        <section className="mb-3 shrink-0">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#670D2F]">Quick-start templates</h2>
+            <span className="text-[11px] text-gray-400">Select one to prefill your setup</span>
           </div>
-        </section>
-
-        <section className="mb-8">
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-4">
-            <div>
-              <p className="text-xs font-bold tracking-widest uppercase text-[#A53860]">Quick start</p>
-              <h2 className="text-xl md:text-2xl font-bold text-gray-900 mt-1">Choose an interview template</h2>
-            </div>
-            <p className="text-sm text-gray-500">You can customize every setting below.</p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-            {[
-              { title: "MERN Stack Developer", subtitle: "JavaScript · React · Node · MongoDB", icon: <FaCode />, role: "MERN Stack Developer", type: "Technical", format: "Descriptive", focus: ["JavaScript", "React", "Node.js", "MongoDB"] },
-              { title: "DSA Interview", subtitle: "Algorithms · Data structures", icon: <FaLayerGroup />, role: "Software Developer", type: "Coding", format: "Coding", focus: ["DSA"] },
-              { title: "HR Interview", subtitle: "Behavioral · Communication", icon: <FaGraduationCap />, role: "Software Engineer", type: "Behavioral", format: "Descriptive", focus: [] },
-              { title: "System Design", subtitle: "Architecture · Scalability", icon: <FaChartLine />, role: "Software Engineer", type: "System Design", format: "Descriptive", focus: ["System Design"] },
-            ].map((preset) => (
-              <button key={preset.title} type="button" onClick={() => applyPreset(preset)} className="group text-left bg-white border border-[#F1D5E0] hover:border-[#A53860] hover:shadow-md rounded-2xl p-4 transition">
-                <span className="w-10 h-10 rounded-xl bg-[#FFF7FA] text-[#670D2F] flex items-center justify-center text-lg mb-3">{preset.icon}</span>
-                <span className="block font-bold text-gray-900 group-hover:text-[#670D2F]">{preset.title}</span>
-                <span className="block text-xs text-gray-500 mt-1">{preset.subtitle}</span>
-                <span className="inline-flex items-center gap-1 text-xs text-[#A53860] font-semibold mt-3">Use template <FaChevronRight /></span>
+          <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+            {presets.map((preset) => (
+              <button key={preset.title} type="button" onClick={() => applyPreset(preset)} className="group flex min-w-0 items-center gap-3 rounded-xl border border-[#F1D5E0] bg-white px-3 py-2.5 text-left transition hover:border-[#A53860] hover:bg-[#FFF7FA]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FCE5ED] text-[#A53860]">{preset.icon}</span>
+                <span className="min-w-0"><span className="block truncate text-xs font-bold text-[#3A0519] group-hover:text-[#670D2F]">{preset.title}</span><span className="mt-0.5 block truncate text-[10px] text-gray-500">{preset.subtitle}</span></span>
               </button>
             ))}
           </div>
         </section>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
-          <main className="bg-white border border-[#F1D5E0] rounded-3xl shadow-sm overflow-hidden">
-            <div className="p-6 md:p-8 border-b border-[#FCE5ED]">
-              <div className="flex items-center gap-3">
-                <span className="w-11 h-11 rounded-xl bg-[#FFF7FA] text-[#670D2F] flex items-center justify-center text-lg"><FaBriefcase /></span>
-                <div>
-                  <p className="text-xs font-bold tracking-widest uppercase text-[#A53860]">Build your session</p>
-                  <h2 className="text-xl md:text-2xl font-bold text-gray-900">Interview configuration</h2>
-                  <p className="text-sm text-gray-500 mt-1">Add your target role and choose how you want to practice.</p>
-                </div>
-              </div>
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-hidden lg:grid-cols-[minmax(0,1fr)_290px]">
+          <main className="min-h-0 overflow-y-auto rounded-2xl border border-[#F1D5E0] bg-white p-4 shadow-sm sm:p-5">
+            <div className="mb-4 flex items-center gap-3 border-b border-[#FCE5ED] pb-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FCE5ED] text-[#A53860]"><FaBriefcase /></span>
+              <div><h2 className="text-base font-bold text-[#3A0519]">Configure your interview</h2><p className="text-[11px] text-gray-500">Required: target role · Everything else is optional</p></div>
             </div>
 
-            <div className="p-6 md:p-8 space-y-8">
-              <section>
-                <SectionLabel icon={<FaBriefcase />} title="01 · Job & candidate profile" />
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <InputField icon={<FaBriefcase />} label="Target Role" value={role} onChange={(e) => { setRole(e.target.value); setError(""); }} placeholder="e.g. MERN Stack Developer" />
-                  <InputField icon={<FaBuilding />} label="Target Company" optional value={company} onChange={(e) => setCompany(e.target.value)} placeholder="e.g. Amazon" />
+            <section>
+              <SectionLabel icon={<FaBriefcase />} title="01 · Role & candidate context" />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <InputField icon={<FaBriefcase />} label="Target Role" value={role} onChange={(e) => { setRole(e.target.value); setError(""); }} placeholder="e.g. MERN Stack Developer" />
+                <InputField icon={<FaBuilding />} label="Target Company" optional value={company} onChange={(e) => setCompany(e.target.value)} placeholder="e.g. Amazon" />
+              </div>
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-gray-800">Job Description <span className="text-[10px] font-normal text-gray-400">Optional</span></label>
+                  <textarea value={jobDescription} onChange={(e) => setJobDescription(e.target.value.slice(0, 10000))} maxLength={10000} rows={3} placeholder="Paste the job description for tailored questions..." className="w-full resize-none rounded-xl border border-[#F1D5E0] bg-[#FFFBFC] px-3 py-2.5 text-xs leading-5 outline-none transition focus:border-[#A53860] focus:ring-2 focus:ring-[#FCE5ED]" />
+                  <p className="mt-1 text-right text-[10px] text-gray-400">{jobDescription.length.toLocaleString()}/10,000</p>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
-                  <div>
-                    <label className="block font-semibold text-gray-900 mb-2">Job Description <span className="text-gray-400 text-xs font-normal">Optional</span></label>
-                    <textarea value={jobDescription} onChange={(e) => setJobDescription(e.target.value.slice(0, 10000))} maxLength={10000} rows={5} placeholder="Paste the job description to generate role-specific questions..." className="w-full border border-[#F1D5E0] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#A53860] focus:border-[#A53860] resize-y" />
-                    <p className="text-xs text-gray-400 mt-1 text-right">{jobDescription.length.toLocaleString()}/10,000</p>
-                  </div>
-                  <div>
-                    <label className="block font-semibold text-gray-900 mb-2">Resume / Project Context <span className="text-gray-400 text-xs font-normal">Optional</span></label>
-                    <textarea value={candidateContext} onChange={(e) => setCandidateContext(e.target.value.slice(0, 8000))} maxLength={8000} rows={5} placeholder="Add your skills, projects or resume summary for personalized questions..." className="w-full border border-[#F1D5E0] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#A53860] focus:border-[#A53860] resize-y" />
-                    <p className="text-xs text-gray-400 mt-1 text-right">{candidateContext.length.toLocaleString()}/8,000</p>
-                  </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-gray-800">Resume / Project Context <span className="text-[10px] font-normal text-gray-400">Optional</span></label>
+                  <textarea value={candidateContext} onChange={(e) => setCandidateContext(e.target.value.slice(0, 8000))} maxLength={8000} rows={3} placeholder="Add skills, projects or a short resume summary..." className="w-full resize-none rounded-xl border border-[#F1D5E0] bg-[#FFFBFC] px-3 py-2.5 text-xs leading-5 outline-none transition focus:border-[#A53860] focus:ring-2 focus:ring-[#FCE5ED]" />
+                  <p className="mt-1 text-right text-[10px] text-gray-400">{candidateContext.length.toLocaleString()}/8,000</p>
                 </div>
-                <p className="text-xs text-gray-500 mt-2">Your pasted context helps personalize questions and is not stored in the saved interview session.</p>
-              </section>
+              </div>
+              <p className="mt-1 text-[10px] text-gray-400">Your context personalizes questions and is not stored in the saved interview session.</p>
+            </section>
 
-              <section className="border-t border-[#FCE5ED] pt-7">
-                <SectionLabel icon={<FaListAlt />} title="02 · Interview preferences" />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <SelectField icon={<FaCode />} label="Interview Type" value={interviewType} onChange={(e) => { const next = e.target.value; setInterviewType(next); setQuestionType(next === "Coding" ? "Coding" : next === "Behavioral" || next === "System Design" ? "Descriptive" : "Descriptive"); }} options={["Technical", "Coding", "Behavioral", "System Design"]} />
-                  <SelectField icon={<FaListAlt />} label="Question Format" value={questionType} onChange={(e) => setQuestionType(e.target.value)} options={questionFormats} />
-                  <SelectField icon={<FaChartLine />} label="Difficulty" value={difficulty} onChange={(e) => setDifficulty(e.target.value)} options={["Easy", "Medium", "Hard"]} />
-                  <SelectField icon={<FaGraduationCap />} label="Experience Level" value={experienceLevel} onChange={(e) => setExperienceLevel(e.target.value)} options={["Fresher", "0–2 Years", "2–5 Years", "5+ Years"]} />
-                  <SelectField icon={<FaLayerGroup />} label="Number of Questions" value={questionCount} onChange={(e) => setQuestionCount(Number(e.target.value))} options={[5, 10, 15]} formatOption={(value) => `${value} Questions`} />
-                </div>
-              </section>
+            <section className="mt-4 border-t border-[#FCE5ED] pt-3">
+              <SectionLabel icon={<FaListAlt />} title="02 · Interview preferences" />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <SelectField icon={<FaCode />} label="Interview Type" value={interviewType} onChange={(e) => { const next = e.target.value; setInterviewType(next); setQuestionType(next === "Coding" ? "Coding" : "Descriptive"); }} options={["Technical", "Coding", "Behavioral", "System Design"]} />
+                <SelectField icon={<FaListAlt />} label="Question Format" value={questionType} onChange={(e) => setQuestionType(e.target.value)} options={questionFormats} />
+                <SelectField icon={<FaChartLine />} label="Difficulty" value={difficulty} onChange={(e) => setDifficulty(e.target.value)} options={["Easy", "Medium", "Hard"]} />
+                <SelectField icon={<FaGraduationCap />} label="Experience Level" value={experienceLevel} onChange={(e) => setExperienceLevel(e.target.value)} options={["Fresher", "0–2 Years", "2–5 Years", "5+ Years"]} />
+                <SelectField icon={<FaLayerGroup />} label="Number of Questions" value={questionCount} onChange={(e) => setQuestionCount(Number(e.target.value))} options={[5, 10, 15]} formatOption={(value) => `${value} Questions`} />
+              </div>
+            </section>
 
-              <section className="border-t border-[#FCE5ED] pt-7">
-                <SectionLabel icon={<FaLayerGroup />} title="03 · Focus areas" />
-                <p className="text-sm text-gray-500 mb-4">Select the skills you want the AI to emphasize. Leave all unselected for a general interview.</p>
-                <div className="flex flex-wrap gap-2.5">
-                  {availableFocusAreas.map((area) => {
-                    const selected = focusAreas.includes(area);
-                    return <button key={area} type="button" onClick={() => toggleFocusArea(area)} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full border text-sm font-semibold transition ${selected ? "bg-[#FCE5ED] text-[#670D2F] border-[#EF88AD]" : "bg-white text-gray-600 border-[#F1D5E0] hover:border-[#A53860]"}`}>
-                      {selected && <FaCheck className="text-xs" />}{area}
-                    </button>;
-                  })}
-                </div>
-              </section>
+            <section className="mt-4 border-t border-[#FCE5ED] pt-3">
+              <SectionLabel icon={<FaLayerGroup />} title="03 · Focus areas" />
+              <p className="mb-2 text-[11px] text-gray-500">Choose skills to emphasize, or leave blank for general coverage.</p>
+              <div className="flex flex-wrap gap-2">
+                {availableFocusAreas.map((area) => {
+                  const selected = focusAreas.includes(area);
+                  return <button key={area} type="button" onClick={() => toggleFocusArea(area)} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition ${selected ? "border-[#EF88AD] bg-[#FCE5ED] text-[#670D2F]" : "border-[#F1D5E0] bg-white text-gray-600 hover:border-[#A53860]"}`}>
+                    {selected && <FaCheck className="text-[9px]" />}{area}
+                  </button>;
+                })}
+              </div>
+            </section>
 
-              {error && <p role="alert" className="rounded-xl bg-red-50 border border-red-200 text-red-600 px-4 py-3 text-sm">{error}</p>}
-              <button onClick={startInterview} disabled={loading || !role.trim()} className="w-full inline-flex items-center justify-center gap-2 mt-1 bg-[#670D2F] hover:bg-[#3A0519] text-white py-4 rounded-xl font-bold text-base shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed">
-                {loading ? "Generating your first question..." : <><FaRobot /> Start AI Mock Interview <FaChevronRight /></>}
+            {error && <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">{error}</p>}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#FCE5ED] pt-3">
+              <p className="text-[10px] text-gray-400">You'll receive a final score and feedback on each answer.</p>
+              <button onClick={startInterview} disabled={loading || !role.trim()} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#670D2F] px-5 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[#3A0519] disabled:cursor-not-allowed disabled:opacity-50">
+                {loading ? "Generating first question..." : <><FaRobot /> Start AI Mock Interview <FaChevronRight /></>}
               </button>
-              <p className="text-center text-xs text-gray-400">You can review your answers and AI feedback after completing the session.</p>
             </div>
           </main>
 
-          <aside className="space-y-4 lg:sticky lg:top-6">
-            <div className="bg-white border border-[#F1D5E0] rounded-2xl p-5 shadow-sm">
-              <div className="flex items-center gap-2 mb-4">
-                <span className="w-9 h-9 rounded-lg bg-[#FFF7FA] text-[#670D2F] flex items-center justify-center"><FaChartLine /></span>
-                <div><h3 className="font-bold text-gray-900">Session summary</h3><p className="text-xs text-gray-500">Updates as you configure</p></div>
+          <aside className="hidden min-h-0 flex-col gap-3 overflow-y-auto lg:flex">
+            <div className="rounded-2xl border border-[#F1D5E0] bg-white p-4 shadow-sm">
+              <div className="mb-3 flex items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FCE5ED] text-[#A53860]"><FaChartLine /></span><div><h3 className="text-sm font-bold text-[#3A0519]">Session summary</h3><p className="text-[10px] text-gray-400">Live configuration</p></div></div>
+              <div className="space-y-2.5 text-xs">
+                <div className="flex justify-between gap-2"><span className="text-gray-500">Target role</span><span className="max-w-[150px] truncate text-right font-semibold text-gray-900">{role.trim() || "Not set"}</span></div>
+                <div className="flex justify-between gap-2"><span className="text-gray-500">Company</span><span className="max-w-[150px] truncate text-right font-semibold text-gray-900">{company.trim() || "Any company"}</span></div>
+                <div className="flex justify-between gap-2"><span className="text-gray-500">Interview type</span><span className="font-semibold text-gray-900">{interviewType}</span></div>
+                <div className="flex justify-between gap-2"><span className="text-gray-500">Format</span><span className="font-semibold text-gray-900">{questionType}</span></div>
+                <div className="flex justify-between gap-2"><span className="text-gray-500">Difficulty</span><span className="font-semibold text-gray-900">{difficulty}</span></div>
+                <div className="flex justify-between gap-2"><span className="text-gray-500">Experience</span><span className="font-semibold text-gray-900">{experienceLevel}</span></div>
+                <div className="flex justify-between gap-2"><span className="text-gray-500">Questions</span><span className="font-semibold text-gray-900">{questionCount}</span></div>
               </div>
-              <div className="space-y-3 text-sm">
-                <div className="flex justify-between gap-3"><span className="text-gray-500">Target role</span><span className="font-semibold text-gray-900 text-right">{role.trim() || "Not set"}</span></div>
-                <div className="h-px bg-[#FCE5ED]" />
-                <div className="flex justify-between gap-3"><span className="text-gray-500">Company</span><span className="font-semibold text-gray-900 text-right">{company.trim() || "Any company"}</span></div>
-                <div className="flex justify-between gap-3"><span className="text-gray-500">Interview type</span><span className="font-semibold text-gray-900">{interviewType}</span></div>
-                <div className="flex justify-between gap-3"><span className="text-gray-500">Format</span><span className="font-semibold text-gray-900">{questionType}</span></div>
-                <div className="flex justify-between gap-3"><span className="text-gray-500">Difficulty</span><span className="font-semibold text-gray-900">{difficulty}</span></div>
-                <div className="flex justify-between gap-3"><span className="text-gray-500">Experience</span><span className="font-semibold text-gray-900">{experienceLevel}</span></div>
-                <div className="flex justify-between gap-3"><span className="text-gray-500">Questions</span><span className="font-semibold text-gray-900">{questionCount}</span></div>
-                <div className="h-px bg-[#FCE5ED]" />
-                <p className="text-xs font-semibold text-gray-500">Focus areas</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {focusAreas.length ? focusAreas.map((area) => <span key={area} className="bg-[#FFF7FA] text-[#670D2F] border border-[#F1D5E0] rounded-full px-2.5 py-1 text-xs font-medium">{area}</span>) : <span className="text-xs text-gray-400">General coverage</span>}
-                </div>
-                <div className="h-px bg-[#FCE5ED]" />
-                <div className="flex items-center justify-between text-xs"><span className="text-gray-500">Job description</span><span className={jobDescription.trim() ? "text-[#670D2F] font-semibold" : "text-gray-400"}>{jobDescription.trim() ? "Added" : "Not added"}</span></div>
-                <div className="flex items-center justify-between text-xs"><span className="text-gray-500">Resume context</span><span className={candidateContext.trim() ? "text-[#670D2F] font-semibold" : "text-gray-400"}>{candidateContext.trim() ? "Added" : "Not added"}</span></div>
-              </div>
+              <div className="mt-3 border-t border-[#FCE5ED] pt-3"><p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-gray-500">Focus areas</p><div className="flex flex-wrap gap-1.5">{focusAreas.length ? focusAreas.map((area) => <span key={area} className="rounded-full border border-[#F1D5E0] bg-[#FFF7FA] px-2 py-1 text-[10px] font-medium text-[#670D2F]">{area}</span>) : <span className="text-[10px] text-gray-400">General coverage</span>}</div></div>
+              <div className="mt-3 flex items-center justify-between border-t border-[#FCE5ED] pt-3 text-[10px]"><span className="text-gray-500">Job description</span><span className={jobDescription.trim() ? "font-semibold text-[#670D2F]" : "text-gray-400"}>{jobDescription.trim() ? "Added" : "Not added"}</span></div>
+              <div className="mt-2 flex items-center justify-between text-[10px]"><span className="text-gray-500">Resume context</span><span className={candidateContext.trim() ? "font-semibold text-[#670D2F]" : "text-gray-400"}>{candidateContext.trim() ? "Added" : "Not added"}</span></div>
             </div>
-            <div className="bg-[#FFF7FA] border border-[#F1D5E0] rounded-2xl p-5">
-              <h3 className="font-bold text-[#670D2F] flex items-center gap-2"><FaRobot /> What you'll get</h3>
-              <ul className="mt-3 space-y-2 text-sm text-gray-600">
-                <li className="flex gap-2"><FaCheck className="text-[#A53860] mt-1 shrink-0" /> Questions tailored to your role and context</li>
-                <li className="flex gap-2"><FaCheck className="text-[#A53860] mt-1 shrink-0" /> A final score and performance breakdown</li>
-                <li className="flex gap-2"><FaCheck className="text-[#A53860] mt-1 shrink-0" /> Feedback for each submitted answer</li>
-              </ul>
+            <div className="rounded-2xl border border-[#F1D5E0] bg-[#FFF7FA] p-4">
+              <h3 className="flex items-center gap-2 text-xs font-bold text-[#670D2F]"><FaRobot /> What you'll get</h3>
+              <ul className="mt-2 space-y-2 text-[11px] text-gray-600"><li className="flex gap-2"><FaCheck className="mt-0.5 shrink-0 text-[#A53860]" /> Questions tailored to your role</li><li className="flex gap-2"><FaCheck className="mt-0.5 shrink-0 text-[#A53860]" /> Overall score and skill breakdown</li><li className="flex gap-2"><FaCheck className="mt-0.5 shrink-0 text-[#A53860]" /> Feedback for every answer</li></ul>
             </div>
           </aside>
         </div>
-
-        <section className="mt-10">
-          <div className="flex items-center justify-center gap-4 mb-6">
-            <div className="h-px bg-[#F1D5E0] w-16" />
-            <h2 className="text-xl md:text-2xl font-bold text-gray-900">What you'll practice</h2>
-            <div className="h-px bg-[#F1D5E0] w-16" />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <PracticeCard icon={<FaBriefcase />} title="Role-specific questions" description="Practice questions aligned with your target job and interview type." />
-            <PracticeCard icon={<FaChartLine />} title="Adaptive preparation" description="Choose a difficulty and experience level that fits your goals." />
-            <PracticeCard icon={<FaRobot />} title="Detailed AI feedback" description="Review your strengths, improvement areas and stronger answer approaches." />
-          </div>
-        </section>
       </div>
     </div>
   );
