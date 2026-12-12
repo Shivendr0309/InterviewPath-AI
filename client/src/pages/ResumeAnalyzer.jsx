@@ -65,29 +65,120 @@ function ResumeAnalyzer() {
   const score = Math.max(0, Math.min(100, Number(analysis?.atsScore) || 0));
   const scoreColor = score >= 80 ? "#16803C" : score >= 60 ? "#C06A85" : "#B42318";
 
-  return <div className="min-h-screen bg-[#FFFBFC] text-gray-900"><div className="max-w-7xl mx-auto px-5 sm:px-8 py-7 md:py-9">
-    <button onClick={() => navigate(-1)} className="group flex items-center gap-2 text-[#670D2F] font-medium hover:text-[#A53860] mb-7"><FaArrowLeft /> Back</button>
-    <section className="grid lg:grid-cols-[1.25fr_0.75fr] gap-8 items-center mb-8"><div>
-      <div className="inline-flex gap-2 bg-[#FCE5ED] text-[#670D2F] border border-[#F1D5E0] px-4 py-2 rounded-full text-sm font-semibold mb-5">✦ AI Powered</div>
-      <h1 className="text-4xl sm:text-5xl lg:text-[60px] font-extrabold tracking-tight"><span className="text-[#A53860]">AI</span> Resume Analyzer</h1>
-      <p className="text-gray-600 text-lg mt-5 max-w-2xl leading-relaxed">Get an ATS-readiness estimate, job-specific matching, section feedback and evidence-preserving rewrite suggestions.</p>
-      <div className="grid sm:grid-cols-3 gap-5 mt-7"><HeroBenefit icon={<FaBullseye />} title="ATS Breakdown" description="Understand each score" /><HeroBenefit icon={<FaChartLine />} title="Job Matching" description="Compare against a role" /><HeroBenefit icon={<FaLightbulb />} title="Actionable AI" description="Get practical improvements" /></div>
-    </div><div className="hidden lg:flex justify-center"><div className="relative w-[280px] h-[270px]"><div className="absolute inset-5 bg-[#FCE5ED] rounded-full blur-3xl" /><div className="absolute top-2 left-8 w-52 h-64 bg-white rounded-2xl border border-[#F1D5E0] shadow-xl rotate-3 p-6"><div className="w-12 h-12 rounded-xl bg-[#FCE5ED] text-[#A53860] flex items-center justify-center"><FaFileAlt /></div><div className="space-y-3 mt-7"><div className="h-2 bg-[#F1D5E0] rounded" /><div className="h-2 bg-[#F7E9EE] rounded w-5/6" /><div className="h-2 bg-[#F7E9EE] rounded w-4/6" /><div className="h-2 bg-[#F7E9EE] rounded" /></div></div><div className="absolute bottom-0 right-0 bg-white border border-[#F1D5E0] rounded-2xl shadow-lg px-5 py-4 text-[#670D2F] font-bold"><FaChartLine className="inline mr-2" />Resume insights</div></div></div></section>
+  return (
+    <main className="h-[100dvh] min-h-0 overflow-hidden bg-[#FFFBFC] text-gray-900">
+      <div className="mx-auto flex h-full max-w-7xl flex-col px-4 py-3 sm:px-6 lg:px-8">
+        <header className="flex shrink-0 items-center justify-between border-b border-[#F1D5E0] pb-3">
+          <button onClick={() => navigate(-1)} className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-[#670D2F] transition hover:bg-[#FCE5ED]">
+            <FaArrowLeft /> Back
+          </button>
+          <div className="flex items-center gap-2 rounded-full border border-[#F1D5E0] bg-white px-3 py-1.5 text-xs font-semibold text-[#670D2F]">
+            <span className="h-2 w-2 rounded-full bg-[#A53860]" /> AI-powered resume review
+          </div>
+        </header>
 
-    <section className="bg-white border border-[#F1D5E0] rounded-3xl shadow-sm p-4 sm:p-6 mb-7"><form onSubmit={analyze}>
-      <div onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={(e) => { e.preventDefault(); setDragging(false); }} onDrop={(e) => { e.preventDefault(); setDragging(false); selectFile(e.dataTransfer.files[0]); }} onClick={() => { if (!file) inputRef.current?.click(); }} className={"border-2 border-dashed rounded-2xl p-7 sm:p-10 text-center " + (dragging ? "border-[#A53860] bg-[#FFF7FA]" : "border-[#EFB8CA] bg-[#FFFBFC]") + (!file ? " cursor-pointer hover:bg-[#FFF7FA]" : "")}>
-        <input ref={inputRef} type="file" accept=".pdf,application/pdf" className="hidden" onChange={(e) => { selectFile(e.target.files[0]); e.target.value = ""; }} />
-        {!file ? <><div className="w-16 h-16 mx-auto bg-[#FCE5ED] rounded-2xl flex items-center justify-center text-[#A53860] text-2xl mb-4"><FaFilePdf /></div><h2 className="text-2xl font-bold">Upload Your Resume</h2><p className="text-gray-500 mt-2">Drag & drop your PDF file here, or browse</p><button type="button" onClick={(e) => { e.stopPropagation(); inputRef.current?.click(); }} className="mt-5 bg-[#670D2F] hover:bg-[#3A0519] text-white px-7 py-3 rounded-xl font-semibold"><FaUpload className="inline mr-2" />Choose PDF</button><p className="text-sm text-gray-400 mt-3">PDF only · Maximum 5 MB</p></> : <div className="flex flex-col sm:flex-row items-center gap-4 text-left"><div className="w-14 h-14 rounded-xl bg-[#FCE5ED] text-[#A53860] flex items-center justify-center text-2xl"><FaFilePdf /></div><div className="flex-1 min-w-0"><p className="font-bold text-[#670D2F] truncate">{file.name}</p><p className="text-sm text-gray-500">{(file.size / (1024 * 1024)).toFixed(2)} MB · Ready to analyze</p></div><button type="button" onClick={(e) => { e.stopPropagation(); setFile(null); setAnalysis(null); }} className="px-4 py-2 border border-[#EFB8CA] text-[#A53860] rounded-lg">Remove <FaTimes className="inline" /></button></div>}
+        {!analysis ? (
+          <section className="mx-auto flex w-full max-w-5xl flex-1 min-h-0 flex-col justify-center py-3">
+            <div className="mb-4 flex shrink-0 flex-col gap-1 text-center">
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#3A0519] sm:text-3xl">
+                Resume <span className="text-[#A53860]">Analyzer</span>
+              </h1>
+              <p className="mx-auto max-w-2xl text-sm text-gray-500">
+                Check your resume's ATS readiness and see how well it matches your target role.
+              </p>
+            </div>
+
+            <form onSubmit={analyze} className="grid min-h-0 grid-cols-1 gap-3 rounded-2xl border border-[#F1D5E0] bg-white p-3 shadow-sm md:grid-cols-2 md:p-4">
+              <div className="flex min-h-0 flex-col gap-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-bold text-[#3A0519]">1. Upload your resume</label>
+                  <span className="text-xs text-gray-400">PDF · Max 5 MB</span>
+                </div>
+                <div
+                  onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+                  onDragLeave={(e) => { e.preventDefault(); setDragging(false); }}
+                  onDrop={(e) => { e.preventDefault(); setDragging(false); selectFile(e.dataTransfer.files[0]); }}
+                  onClick={() => { if (!file) inputRef.current?.click(); }}
+                  className={"flex min-h-[190px] flex-1 flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-5 text-center transition " + (dragging ? "border-[#A53860] bg-[#FFF0F5]" : "border-[#EFB8CA] bg-[#FFFBFC]") + (!file ? " cursor-pointer hover:bg-[#FFF7FA]" : "")}
+                >
+                  <input ref={inputRef} type="file" accept=".pdf,application/pdf" className="hidden" onChange={(e) => { selectFile(e.target.files[0]); e.target.value = ""; }} />
+                  {!file ? (
+                    <>
+                      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#FCE5ED] text-xl text-[#A53860]"><FaFilePdf /></div>
+                      <p className="text-base font-bold text-[#3A0519]">Drag & drop your PDF</p>
+                      <p className="mt-1 text-xs text-gray-500">or choose a file from your device</p>
+                      <button type="button" onClick={(e) => { e.stopPropagation(); inputRef.current?.click(); }} className="mt-4 rounded-lg bg-[#670D2F] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#3A0519]">
+                        <FaUpload className="mr-2 inline" /> Browse files
+                      </button>
+                    </>
+                  ) : (
+                    <div className="flex w-full items-center gap-3 text-left">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FCE5ED] text-xl text-[#A53860]"><FaFilePdf /></div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-bold text-[#670D2F]">{file.name}</p>
+                        <p className="text-xs text-gray-500">{(file.size / (1024 * 1024)).toFixed(2)} MB · Ready to analyze</p>
+                      </div>
+                      <button type="button" onClick={(e) => { e.stopPropagation(); setFile(null); setAnalysis(null); }} className="rounded-lg border border-[#F1D5E0] px-3 py-2 text-xs font-semibold text-[#A53860] hover:bg-[#FFF0F5]">
+                        Remove <FaTimes className="ml-1 inline" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 text-xs text-gray-500">
+                  <FaCheckCircle className="shrink-0 text-[#A53860]" />
+                  Your resume is used to generate this analysis.
+                </div>
+              </div>
+
+              <div className="flex min-h-0 flex-col gap-2">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="jobDescription" className="text-sm font-bold text-[#3A0519]">2. Target job description</label>
+                  <span className="text-xs text-gray-400">Optional</span>
+                </div>
+                <textarea
+                  id="jobDescription"
+                  value={jobDescription}
+                  onChange={(e) => setJobDescription(e.target.value)}
+                  maxLength={12000}
+                  placeholder="Paste the job description here to get a tailored match against required skills and qualifications..."
+                  className="min-h-[190px] flex-1 resize-none rounded-xl border border-[#EFB8CA] bg-[#FFFBFC] p-3 text-sm leading-6 text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-[#A53860] focus:ring-2 focus:ring-[#FCE5ED]"
+                />
+                <div className="flex items-center justify-between text-xs text-gray-400">
+                  <span>Leave blank for a general resume review.</span>
+                  <span>{jobDescription.length}/12,000</span>
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-center gap-2 rounded-xl bg-[#FFF7FA] px-3 py-2.5 md:col-span-2 md:flex-row md:items-center md:justify-between">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#670D2F]">
+                  <span><FaBullseye className="mr-1 inline" /> ATS score</span>
+                  <span><FaChartLine className="mr-1 inline" /> Skills matching</span>
+                  <span><FaLightbulb className="mr-1 inline" /> Improvement tips</span>
+                  <span><FaPen className="mr-1 inline" /> Bullet rewrites</span>
+                </div>
+                <button type="submit" disabled={loading || !file} className="inline-flex min-w-[190px] items-center justify-center gap-2 rounded-xl bg-[#670D2F] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#3A0519] disabled:cursor-not-allowed disabled:opacity-50">
+                  {loading ? <><FaSyncAlt className="animate-spin" /> Analyzing...</> : <>✦ Analyze resume</>}
+                </button>
+              </div>
+              {message && (
+                <p role="status" className={"text-center text-sm font-medium md:col-span-2 " + (message.includes("successfully") || message.includes("opened") ? "text-green-700" : "text-red-600")}>
+                  {message}
+                </p>
+              )}
+            </form>
+            <p className="mt-3 shrink-0 text-center text-[11px] text-gray-400">
+              AI-generated guidance is an estimate. Review suggestions before updating your resume.
+            </p>
+          </section>
+        ) : (
+          <div className="min-h-0 flex-1 overflow-hidden py-3">
+            <AnalysisResults analysis={analysis} score={score} scoreColor={scoreColor} onExport={exportReport} onReset={reset} />
+            {message && <p role="status" className="mt-1 text-center text-xs text-green-700">{message}</p>}
+          </div>
+        )}
       </div>
-      <div className="mt-5"><label htmlFor="jobDescription" className="block font-bold mb-2">Job description <span className="text-gray-400 font-normal">(optional)</span></label><p className="text-sm text-gray-500 mb-3">Paste the target role's job description for a tailored match. Leave blank for general resume analysis.</p><textarea id="jobDescription" value={jobDescription} onChange={(e) => setJobDescription(e.target.value)} maxLength={12000} rows={5} placeholder="Paste responsibilities, required skills and qualifications..." className="w-full border border-[#EFB8CA] rounded-xl p-4 bg-[#FFFBFC] focus:outline-none focus:ring-2 focus:ring-[#A53860] resize-y" /><p className="text-xs text-gray-400 text-right">{jobDescription.length}/12,000 characters</p></div>
-      {message && <p className={"mt-4 text-center text-sm font-medium " + (message.includes("successfully") || message.includes("opened") ? "text-green-600" : "text-red-500")}>{message}</p>}
-      <button type="submit" disabled={loading || !file} className="w-full mt-5 bg-[#670D2F] hover:bg-[#3A0519] text-white font-bold py-4 rounded-xl text-lg shadow-lg disabled:opacity-50 flex items-center justify-center gap-3">{loading ? <><FaSyncAlt className="animate-spin" />Analyzing Resume...</> : <>✦ Analyze My Resume</>}</button>
-    </form></section>
-
-    {!analysis && <section className="grid md:grid-cols-3 gap-4 mb-8"><FeatureCard icon={<FaBullseye />} title="ATS score breakdown" description="Understand keyword, skill, experience, formatting and section readiness." /><FeatureCard icon={<FaPen />} title="Section review & rewrites" description="Review each section and improve bullets without inventing achievements." /><FeatureCard icon={<FaFilePdf />} title="Exportable report" description="Generate a print-ready report that can be saved as PDF." /></section>}
-    {analysis && <AnalysisResults analysis={analysis} score={score} scoreColor={scoreColor} onExport={exportReport} onReset={reset} />}
-  </div></div>;
-}
+    </main>
+  );
 
 function HeroBenefit({ icon, title, description }) {
   return <div className="flex items-start gap-3"><div className="w-10 h-10 shrink-0 rounded-full bg-[#FCE5ED] text-[#A53860] flex items-center justify-center">{icon}</div><div><h3 className="font-bold text-sm">{title}</h3><p className="text-xs text-gray-500 mt-1">{description}</p></div></div>;
@@ -103,22 +194,156 @@ function ListSection({ title, icon, items = [] }) {
   return <div className={card}><div className="flex items-center gap-3 mb-4"><div className={iconBox}>{icon}</div><h3 className="text-xl font-bold">{title}</h3></div>{items.length ? <ul className="space-y-3">{items.map((item, i) => <li key={i} className="flex gap-3 text-sm text-gray-600 leading-6"><FaCheckCircle className="text-[#A53860] mt-1 shrink-0" />{item}</li>)}</ul> : <p className="text-sm text-gray-400">No items identified.</p>}</div>;
 }
 function AnalysisResults({ analysis, score, scoreColor, onExport, onReset }) {
+  const [activeTab, setActiveTab] = useState("overview");
   const breakdown = analysis.scoreBreakdown || {};
   const skills = analysis.skills || { matched: analysis.skillsFound || [], missing: analysis.missingKeywords || [], partial: [] };
   const sections = analysis.sections || [];
   const rewrites = analysis.rewrittenBulletPoints || [];
   const actions = analysis.actionPlan?.length ? analysis.actionPlan : analysis.suggestions || [];
-  return <section className="mb-10">
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6"><div><div className="flex items-center gap-3"><div className={iconBox}><FaFileAlt /></div><h2 className="text-2xl sm:text-3xl font-bold">Analysis Results</h2></div><p className="text-gray-500 mt-2">Your AI-generated resume review is ready.</p></div><div className="flex flex-wrap gap-2"><button onClick={onExport} className="px-4 py-2.5 rounded-xl bg-[#670D2F] text-white font-semibold"><FaDownload className="inline mr-2" />Download PDF Report</button><button onClick={onReset} className="px-4 py-2.5 rounded-xl border border-[#A53860] text-[#A53860] font-semibold"><FaSyncAlt className="inline mr-2" />Analyze Another</button></div></div>
-    <div className="grid lg:grid-cols-[0.75fr_1.25fr] gap-5"><div className={card + " flex flex-col items-center justify-center"}><h3 className="text-xl font-bold mb-5">ATS Readiness Estimate</h3><div className="w-44 h-44 rounded-full flex items-center justify-center" style={{ background: "conic-gradient(" + scoreColor + " " + score * 3.6 + "deg, #FCE5ED " + score * 3.6 + "deg)" }}><div className="w-32 h-32 rounded-full bg-white flex flex-col items-center justify-center"><span className="text-5xl font-extrabold">{score}</span><span className="text-sm text-gray-500">/ 100</span></div></div><p className="mt-4 font-semibold" style={{ color: scoreColor }}>{score >= 80 ? "Strong foundation" : score >= 60 ? "Room to improve" : "Needs attention"}</p><p className="text-xs text-gray-400 text-center mt-3">An AI estimate, not an actual ATS guarantee.</p></div>
-      <div className={card}><h3 className="text-xl font-bold mb-5">Score Breakdown</h3><div className="space-y-4">{["keywords", "skills", "experience", "formatting", "sections"].map((key) => <div key={key}><div className="flex justify-between text-sm mb-1"><span className="capitalize font-medium">{key}</span><span className="font-bold text-[#670D2F]">{Number(breakdown[key]) || 0}/100</span></div><div className="h-2.5 bg-[#FCE5ED] rounded-full overflow-hidden"><div className="h-full bg-[#A53860] rounded-full" style={{ width: Math.max(0, Math.min(100, Number(breakdown[key]) || 0)) + "%" }} /></div></div>)}</div></div></div>
-    {analysis.jobMatch && <div className={card + " mt-5"}><div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-xl font-bold">Job Description Match</h3><span className="text-2xl font-extrabold text-[#A53860]">{analysis.jobMatch.score}/100</span></div><p className="text-gray-600 mt-3 leading-7">{analysis.jobMatch.summary}</p><div className="grid md:grid-cols-2 gap-5 mt-5"><TagSection title="Matched job keywords" items={analysis.jobMatch.matchedKeywords} tone="green" /><TagSection title="Missing job keywords" items={analysis.jobMatch.missingKeywords} tone="red" /></div></div>}
-    <div className="grid md:grid-cols-3 gap-5 mt-5"><TagSection title="Matched skills" items={skills.matched} tone="green" /><TagSection title="Partially matched" items={skills.partial} tone="amber" /><TagSection title="Missing skills" items={skills.missing} tone="red" /></div>
-    <div className={card + " mt-5"}><div className="flex items-center gap-3 mb-5"><div className={iconBox}><FaFileAlt /></div><h3 className="text-xl font-bold">Section-by-Section Review</h3></div>{sections.length ? <div className="grid md:grid-cols-2 gap-4">{sections.map((s, i) => <div key={s.name + i} className="border border-[#F1D5E0] rounded-2xl p-4 bg-[#FFFBFC]"><div className="flex justify-between gap-3 items-start"><h4 className="font-bold">{s.name}</h4><span className="text-xs font-semibold px-2 py-1 rounded-full bg-[#FCE5ED] text-[#670D2F]">{s.status} · {s.score}/100</span></div><p className="text-sm text-gray-600 mt-3 leading-6">{s.feedback}</p>{s.recommendations?.length > 0 && <ul className="list-disc pl-5 mt-3 text-sm text-gray-600 space-y-1">{s.recommendations.map((r, j) => <li key={j}>{r}</li>)}</ul>}</div>)}</div> : <p className="text-sm text-gray-500">No section review returned.</p>}</div>
-    <div className="grid md:grid-cols-2 gap-5 mt-5"><ListSection title="Resume Strengths" icon={<FaStar />} items={analysis.strengths} /><ListSection title="Areas for Improvement" icon={<FaPen />} items={analysis.improvements} /></div>
-    <div className={card + " mt-5"}><div className="flex items-center gap-3 mb-5"><div className={iconBox}><FaPen /></div><h3 className="text-xl font-bold">AI Resume Rewriter</h3></div>{rewrites.length ? <div className="space-y-4">{rewrites.map((r, i) => <div key={i} className="border border-[#F1D5E0] rounded-2xl p-4"><p className="text-xs uppercase tracking-wide text-gray-400 font-bold">Original bullet</p><p className="text-sm text-gray-600 mt-1">{r.original}</p><p className="text-xs uppercase tracking-wide text-[#A53860] font-bold mt-4">Suggested rewrite</p><p className="text-sm text-gray-800 mt-1 font-medium">{r.improved}</p><p className="text-xs text-gray-500 mt-3">{r.reason}</p></div>)}</div> : <p className="text-sm text-gray-500">No safe bullet rewrites identified. Add detailed factual project or experience bullets to receive suggestions.</p>}<p className="text-xs text-gray-400 mt-4">Keep only statements that accurately reflect your work.</p></div>
-    <div className={card + " mt-5"}><div className="flex items-center gap-3 mb-5"><div className={iconBox}><FaLightbulb /></div><h3 className="text-xl font-bold">Your Improvement Action Plan</h3></div><ol className="space-y-3">{actions.map((item, i) => <li key={i} className="flex gap-3 items-start"><span className="w-7 h-7 shrink-0 rounded-full bg-[#FCE5ED] text-[#A53860] flex items-center justify-center text-sm font-bold">{i + 1}</span><p className="text-sm text-gray-600 leading-6 pt-1">{item}</p></li>)}</ol></div>
-    <p className="text-xs text-gray-400 mt-5 leading-5">{analysis.disclaimer || "AI-generated guidance is an estimate and does not guarantee an ATS result. Verify all suggested edits."}</p>
-  </section>;
+  const tabs = [
+    { id: "overview", label: "Overview" },
+    { id: "skills", label: "Skills" },
+    { id: "sections", label: "Section review" },
+    { id: "rewrites", label: "Rewrites" },
+    { id: "actions", label: "Action plan" },
+  ];
+  const compactList = (items, limit = 4) => (items || []).slice(0, limit);
+  const moreCount = (items, limit = 4) => Math.max(0, (items || []).length - limit);
+
+  return (
+    <section className="mx-auto flex h-full max-w-6xl flex-col overflow-hidden">
+      <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="text-xl font-extrabold text-[#3A0519] sm:text-2xl">Resume analysis</h2>
+          <p className="text-xs text-gray-500">Your AI-generated review is ready.</p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <button onClick={onExport} className="rounded-lg bg-[#670D2F] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#3A0519]"><FaDownload className="mr-1.5 inline" /> Export report</button>
+          <button onClick={onReset} className="rounded-lg border border-[#F1D5E0] bg-white px-3 py-2 text-xs font-semibold text-[#670D2F] transition hover:bg-[#FFF0F5]"><FaSyncAlt className="mr-1.5 inline" /> New analysis</button>
+        </div>
+      </div>
+
+      <nav aria-label="Resume analysis sections" className="mb-3 flex shrink-0 gap-1 overflow-x-auto rounded-xl border border-[#F1D5E0] bg-white p-1">
+        {tabs.map((tab) => (
+          <button key={tab.id} onClick={() => setActiveTab(tab.id)} aria-current={activeTab === tab.id ? "page" : undefined} className={"whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition " + (activeTab === tab.id ? "bg-[#670D2F] text-white" : "text-[#670D2F] hover:bg-[#FFF0F5]")}>
+            {tab.label}
+          </button>
+        ))}
+      </nav>
+
+      <div className="min-h-0 flex-1 overflow-hidden rounded-2xl border border-[#F1D5E0] bg-white p-3 sm:p-4">
+        {activeTab === "overview" && (
+          <div className="grid h-full min-h-0 grid-cols-1 gap-3 md:grid-cols-[0.72fr_1.28fr]">
+            <div className="flex min-h-0 flex-col items-center justify-center rounded-xl bg-[#FFFBFC] p-3">
+              <p className="text-sm font-bold text-[#3A0519]">ATS readiness estimate</p>
+              <div className="my-3 flex h-32 w-32 items-center justify-center rounded-full" style={{ background: "conic-gradient(" + scoreColor + " " + score * 3.6 + "deg, #FCE5ED " + score * 3.6 + "deg)" }}>
+                <div className="flex h-24 w-24 flex-col items-center justify-center rounded-full bg-white">
+                  <span className="text-4xl font-extrabold text-[#3A0519]">{score}</span>
+                  <span className="text-xs text-gray-500">out of 100</span>
+                </div>
+              </div>
+              <p className="text-sm font-bold" style={{ color: scoreColor }}>{score >= 80 ? "Strong foundation" : score >= 60 ? "Room to improve" : "Needs attention"}</p>
+              <p className="mt-1 text-center text-[11px] text-gray-400">An AI estimate, not an ATS guarantee.</p>
+            </div>
+            <div className="flex min-h-0 flex-col justify-center gap-3">
+              <h3 className="text-sm font-bold text-[#3A0519]">Score breakdown</h3>
+              {["keywords", "skills", "experience", "formatting", "sections"].map((key) => {
+                const value = Math.max(0, Math.min(100, Number(breakdown[key]) || 0));
+                return <div key={key}>
+                  <div className="mb-1 flex justify-between text-xs"><span className="font-medium capitalize text-gray-600">{key}</span><span className="font-bold text-[#670D2F]">{value}/100</span></div>
+                  <div className="h-2 overflow-hidden rounded-full bg-[#FCE5ED]"><div className="h-full rounded-full bg-[#A53860]" style={{ width: value + "%" }} /></div>
+                </div>;
+              })}
+              {analysis.jobMatch && <div className="mt-1 rounded-xl border border-[#F1D5E0] bg-[#FFF7FA] p-3">
+                <div className="flex items-center justify-between gap-2"><h4 className="text-xs font-bold text-[#3A0519]">Job description match</h4><span className="text-lg font-extrabold text-[#A53860]">{analysis.jobMatch.score}/100</span></div>
+                <p className="mt-1 line-clamp-2 text-xs leading-5 text-gray-600">{analysis.jobMatch.summary}</p>
+              </div>}
+            </div>
+          </div>
+        )}
+
+        {activeTab === "skills" && (
+          <div className="grid h-full min-h-0 grid-cols-1 gap-3 md:grid-cols-3">
+            <CompactTagSection title="Matched skills" items={skills.matched} tone="green" />
+            <CompactTagSection title="Partially matched" items={skills.partial} tone="amber" />
+            <CompactTagSection title="Missing skills" items={skills.missing} tone="red" />
+            {analysis.jobMatch && <div className="rounded-xl border border-[#F1D5E0] bg-[#FFFBFC] p-3 md:col-span-3">
+              <h3 className="mb-2 text-xs font-bold text-[#3A0519]">Job description keywords</h3>
+              <div className="grid grid-cols-2 gap-3">
+                <CompactTagSection title="Matched keywords" items={analysis.jobMatch.matchedKeywords} tone="green" />
+                <CompactTagSection title="Missing keywords" items={analysis.jobMatch.missingKeywords} tone="red" />
+              </div>
+            </div>}
+          </div>
+        )}
+
+        {activeTab === "sections" && (
+          <div className="grid h-full min-h-0 grid-cols-1 content-start gap-2 sm:grid-cols-2">
+            {sections.length ? sections.map((section, i) => (
+              <article key={section.name + i} className="min-w-0 rounded-xl border border-[#F1D5E0] bg-[#FFFBFC] p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="truncate text-xs font-bold text-[#3A0519]">{section.name}</h3>
+                  <span className="shrink-0 rounded-full bg-[#FCE5ED] px-2 py-1 text-[10px] font-semibold text-[#670D2F]">{section.status} · {section.score}/100</span>
+                </div>
+                <p className="mt-2 line-clamp-2 text-xs leading-5 text-gray-600">{section.feedback}</p>
+                {section.recommendations?.length > 0 && <p className="mt-1 line-clamp-2 text-[11px] text-[#A53860]">{section.recommendations.slice(0, 2).join(" · ")}</p>}
+              </article>
+            )) : <p className="text-sm text-gray-500">No section review returned.</p>}
+          </div>
+        )}
+
+        {activeTab === "rewrites" && (
+          <div className="grid h-full min-h-0 grid-cols-1 content-start gap-2 md:grid-cols-2">
+            {rewrites.length ? rewrites.map((item, i) => (
+              <article key={i} className="min-w-0 rounded-xl border border-[#F1D5E0] bg-[#FFFBFC] p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-gray-400">Original</p>
+                <p className="mt-1 line-clamp-2 text-xs leading-5 text-gray-600">{item.original}</p>
+                <p className="mt-2 text-[10px] font-bold uppercase tracking-wide text-[#A53860]">Suggested rewrite</p>
+                <p className="mt-1 line-clamp-2 text-xs font-medium leading-5 text-[#3A0519]">{item.improved}</p>
+                <p className="mt-1 line-clamp-1 text-[11px] text-gray-500">{item.reason}</p>
+              </article>
+            )) : <p className="text-sm text-gray-500">No safe bullet rewrites identified. Add detailed factual project or experience bullets to receive suggestions.</p>}
+            <p className="self-end text-[11px] text-gray-400 md:col-span-2">Only use suggested statements that accurately reflect your work.</p>
+          </div>
+        )}
+
+        {activeTab === "actions" && (
+          <div className="grid h-full min-h-0 grid-cols-1 content-start gap-2 sm:grid-cols-2">
+            {actions.length ? actions.map((item, i) => (
+              <div key={i} className="flex min-w-0 items-start gap-3 rounded-xl border border-[#F1D5E0] bg-[#FFFBFC] p-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FCE5ED] text-xs font-bold text-[#A53860]">{i + 1}</span>
+                <p className="line-clamp-3 text-xs leading-5 text-gray-700">{item}</p>
+              </div>
+            )) : <p className="text-sm text-gray-500">No action items returned.</p>}
+            <p className="text-[11px] leading-4 text-gray-400 sm:col-span-2">{analysis.disclaimer || "AI-generated guidance is an estimate and does not guarantee an ATS result. Verify all suggested edits."}</p>
+          </div>
+        )}
+      </div>
+    </section>
+  );
 }
+
+function CompactTagSection({ title, items = [], tone = "default" }) {
+  const tones = {
+    green: "border-green-200 bg-green-50 text-green-800",
+    red: "border-red-200 bg-red-50 text-red-800",
+    amber: "border-amber-200 bg-amber-50 text-amber-800",
+    default: "border-[#F1D5E0] bg-[#FFF0F5] text-[#670D2F]",
+  };
+  const visible = (items || []).slice(0, 12);
+  const remaining = Math.max(0, (items || []).length - visible.length);
+  return (
+    <section className="min-h-0 rounded-xl border border-[#F1D5E0] bg-[#FFFBFC] p-3">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h3 className="text-xs font-bold text-[#3A0519]">{title}</h3>
+        <span className="text-[10px] text-gray-400">{(items || []).length}</span>
+      </div>
+      <div className="flex flex-wrap content-start gap-1.5">
+        {visible.length ? visible.map((item, i) => <span key={i} className={"rounded-full border px-2 py-1 text-[10px] font-medium " + tones[tone]}>{item}</span>) : <span className="text-xs text-gray-400">None identified.</span>}
+        {remaining > 0 && <span className="rounded-full border border-[#F1D5E0] bg-white px-2 py-1 text-[10px] font-semibold text-[#670D2F]">+{remaining} more</span>}
+      </div>
+    </section>
+  );
+}
+
 export default ResumeAnalyzer;
