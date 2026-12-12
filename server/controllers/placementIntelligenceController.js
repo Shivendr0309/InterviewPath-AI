@@ -23,7 +23,7 @@ export const getPlacementIntelligence = async (req, res) => {
     const totalTasks = plans.reduce((sum, plan) => sum + (plan.plan || []).reduce((n, day) => n + (day.tasks?.length || 0), 0), 0);
     const studyProgress = totalTasks ? Math.round((completedTasks / totalTasks) * 100) : 0;
     const averageInterview = interviews.length
-      ? Math.round(interviews.reduce((sum, item) => sum + (Number(item.overallScore) || 0), 0) / interviews.length)
+      ? Math.round((interviews.reduce((sum, item) => sum + (Number(item.overallScore) || 0), 0) / interviews.length) * 10)
       : 0;
 
     const resumeScore = Number(resume?.atsScore) || 0;
