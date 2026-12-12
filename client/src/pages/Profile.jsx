@@ -278,398 +278,129 @@ function Profile() {
     );
   }
 
+  const initials = (profile.fullName || "Student")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+
+  const sectionCards = [
+    { number: "01", title: "Personal information", description: "Contact details and professional headline", icon: "01" },
+    { number: "02", title: "Education", description: "Academic qualifications and institution", icon: "02" },
+    { number: "03", title: "Experience", description: "Your work and practical experience", icon: "03" },
+    { number: "04", title: "Projects", description: "Academic and personal projects", icon: "04" },
+    { number: "05", title: "Skills", description: "Technical and professional strengths", icon: "05" },
+    { number: "06", title: "Coding profiles", description: "Developer platforms and links", icon: "06" },
+    { number: "07", title: "Resume", description: "Your current resume document", icon: "07" },
+    { number: "08", title: "Target companies", description: "Organizations you want to work for", icon: "08" },
+  ];
+
   return (
     <DashboardLayout
       title="My Profile"
-      subtitle="Manage your personal information, education, skills, projects and career preferences."
+      subtitle="Manage your personal information and career profile."
     >
-
-      <div className="
-        max-w-7xl
-        mx-auto
-        px-1
-        py-4
-      ">
-
-        {/* =================================================
-            PAGE INTRO
-        ================================================= */}
-
-        <div className="mb-7">
-
-          <div className="
-            inline-flex
-            items-center
-            gap-2
-            px-3
-            py-1.5
-            rounded-full
-            bg-white
-            border border-[var(--secondary)]
-            text-[var(--primary)]
-            text-xs
-            font-semibold
-          ">
-            <FaUser className="text-[10px]" />
-            YOUR PROFESSIONAL PROFILE
-          </div>
-
-          <h1 className="
-            text-3xl
-            md:text-4xl
-            font-bold
-            text-[var(--text)]
-            mt-4
-          ">
-            Build your professional identity
-          </h1>
-
-          <p className="
-            text-gray-500
-            mt-2
-            max-w-2xl
-          ">
-            Keep your profile updated so InterviewPath AI
-            can better understand your background and career goals.
-          </p>
-
-        </div>
-
-        {/* =================================================
-            PROFILE HEADER
-        ================================================= */}
-
-        <section className="
-          bg-white
-          border border-[var(--secondary)]
-          rounded-3xl
-          overflow-hidden
-          mb-7
-        ">
-
-          <div className="
-            h-24
-            bg-[var(--primary)]
-            relative
-            overflow-hidden
-          ">
-
-            <div className="
-              absolute
-              -right-10
-              -top-24
-              w-56
-              h-56
-              rounded-full
-              bg-white/5
-            />
-
-            <div className="
-              absolute
-              right-32
-            
-              w-40
-              h-40
-              rounded-full
-              
-            />
-
-          </div>
-
-          <div className="px-6 md:px-8 pb-7">
-
-            <div className="
-              -mt-10
-              relative
-              z-10
-            ">
-              <ProfileHeader
-                profile={profile}
-                setProfile={setProfile}
-              />
+      <div className="mx-auto max-w-7xl space-y-6 px-1 py-4 pb-28">
+        <section className="overflow-hidden rounded-3xl border border-[#F1D5E0] bg-white shadow-[0_4px_20px_rgba(58,5,25,0.04)]">
+          <div className="relative overflow-hidden bg-gradient-to-r from-[#3A0519] via-[#670D2F] to-[#A53860] px-6 py-7 text-white sm:px-8">
+            <div className="pointer-events-none absolute -right-12 -top-24 h-64 w-64 rounded-full border-[32px] border-white/10" />
+            <div className="pointer-events-none absolute -bottom-28 right-1/3 h-52 w-52 rounded-full bg-[#EF88AD]/20 blur-2xl" />
+            <div className="relative flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#F7C6D8]">Your professional identity</p>
+                <h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">My Profile</h1>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-white/75">Keep your experience, skills and career goals up to date in one place.</p>
+              </div>
+              <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-white/65">Profile workspace</p>
+                <p className="mt-1 text-sm font-bold">Candidate details</p>
+              </div>
             </div>
-
           </div>
 
+          <div className="flex flex-col gap-5 px-5 py-6 sm:flex-row sm:items-center sm:px-8">
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-[#FFF0F5] text-2xl font-extrabold text-[#670D2F] shadow-md">
+              {profile.profileImage ? (
+                <img src={profile.profileImage} alt={profile.fullName || "Profile"} className="h-full w-full object-cover" />
+              ) : initials}
+            </div>
+            <div className="min-w-0 flex-1 text-center sm:text-left">
+              <h2 className="truncate text-xl font-extrabold text-[#3A0519]">{profile.fullName || "Your name"}</h2>
+              <p className="mt-1 truncate text-sm text-gray-500">{profile.email || "Add your email address"}</p>
+              <p className="mt-2 text-xs font-medium text-[#A53860]">{profile.headline || "Add a professional headline"}</p>
+              <p className="mt-1 text-xs text-gray-500">{[profile.city, profile.state].filter(Boolean).join(", ") || "Add your location"}</p>
+            </div>
+            <div className="flex flex-wrap justify-center gap-2 sm:justify-end">
+              <span className="rounded-full bg-[#FFF0F5] px-3 py-1.5 text-[11px] font-bold text-[#670D2F]">Personal profile</span>
+              <span className="rounded-full border border-[#F1D5E0] px-3 py-1.5 text-[11px] font-semibold text-gray-600">{profile.education?.length || 0} education record(s)</span>
+            </div>
+          </div>
         </section>
 
-        {/* =================================================
-            IMAGE UPLOAD STATUS
-        ================================================= */}
-
         {profile.profileImageFile && (
-          <div className="
-            mb-7
-            bg-[var(--background)]
-            border border-[var(--secondary)]
-            rounded-2xl
-            px-5
-            py-4
-            flex
-            flex-col
-            sm:flex-row
-            sm:items-center
-            sm:justify-between
-            gap-3
-          ">
-
+          <div className="flex flex-col gap-3 rounded-2xl border border-[#F1D5E0] bg-[#FFF7FA] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-
-              <div className="
-                w-9
-                h-9
-                rounded-lg
-                bg-white
-                text-[var(--primary)]
-                flex
-                items-center
-                justify-center
-              ">
-                <FaCamera />
-              </div>
-
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#A53860]"><FaCamera /></span>
               <div>
-                <p className="
-                  text-sm
-                  font-semibold
-                  text-[var(--text)]
-                ">
-                  New profile photo selected
-                </p>
-
-                <p className="
-                  text-xs
-                  text-gray-500
-                  mt-0.5
-                ">
-                  Click Save Profile to upload it.
-                </p>
+                <p className="text-sm font-bold text-[#3A0519]">New profile photo selected</p>
+                <p className="mt-0.5 text-xs text-gray-500">Save your profile to upload this photo.</p>
               </div>
-
             </div>
-
-            {uploadingImage && (
-              <span className="
-                text-sm
-                font-medium
-                text-[var(--primary)]
-              ">
-                Uploading photo...
-              </span>
-            )}
-
+            {uploadingImage && <span className="text-xs font-semibold text-[#670D2F]">Uploading photo...</span>}
           </div>
         )}
 
-        {/* =================================================
-            PERSONAL & EDUCATION
-        ================================================= */}
-
-        <section className="mb-8">
-
-          <ProfileSectionHeader
-            title="Personal & Education"
-            description="Your basic information and academic background."
-          />
-
-          <div className="
-            grid
-            grid-cols-1
-            lg:grid-cols-2
-            gap-6
-          ">
-
-            <PersonalInfo
-              profile={profile}
-              setProfile={setProfile}
-            />
-
-            <Education
-              education={profile.education}
-              setProfile={setProfile}
-            />
-
-          </div>
-
+        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {sectionCards.map((item) => (
+            <div key={item.number} className="flex items-center gap-3 rounded-2xl border border-[#F1D5E0] bg-white p-4 shadow-[0_3px_14px_rgba(58,5,25,0.025)]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF0F5] text-xs font-extrabold text-[#A53860]">{item.number}</span>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-bold text-[#3A0519]">{item.title}</p>
+                <p className="mt-1 line-clamp-2 text-[10px] leading-4 text-gray-500">{item.description}</p>
+              </div>
+            </div>
+          ))}
         </section>
 
-        {/* =================================================
-            EXPERIENCE & PROJECTS
-        ================================================= */}
-
-        <section className="mb-8">
-
-          <ProfileSectionHeader
-            title="Experience & Projects"
-            description="Showcase the work and experience that represent your technical journey."
-          />
-
-          <div className="
-            grid
-            grid-cols-1
-            lg:grid-cols-2
-            gap-6
-          ">
-
-            <Experience
-              experiences={profile.experiences}
-              setProfile={setProfile}
-            />
-
-            <Projects
-              projects={profile.projects}
-              setProfile={setProfile}
-            />
-
+        <section className="grid gap-5 xl:grid-cols-2">
+          <div className="space-y-5">
+            <ProfileSectionHeader title="Personal information" description="Your basic details and professional identity." />
+            <PersonalInfo profile={profile} setProfile={setProfile} />
+            <ProfileSectionHeader title="Education" description="Your academic qualifications and background." />
+            <Education education={profile.education} setProfile={setProfile} />
+            <ProfileSectionHeader title="Experience" description="Highlight your professional and practical experience." />
+            <Experience experiences={profile.experiences} setProfile={setProfile} />
+            <ProfileSectionHeader title="Projects" description="Showcase the projects you have worked on." />
+            <Projects projects={profile.projects} setProfile={setProfile} />
           </div>
-
-        </section>
-
-        {/* =================================================
-            SKILLS & CODING
-        ================================================= */}
-
-        <section className="mb-8">
-
-          <ProfileSectionHeader
-            title="Skills & Coding Profiles"
-            description="Highlight your technical skills and developer profiles."
-          />
-
-          <div className="
-            grid
-            grid-cols-1
-            lg:grid-cols-2
-            gap-6
-          ">
-
-            <Skills
-              skills={profile.skills}
-              setProfile={setProfile}
-            />
-
-            <CodingProfiles
-              codingProfiles={
-                profile.codingProfiles
-              }
-              setProfile={setProfile}
-            />
-
-          </div>
-
-        </section>
-
-        {/* =================================================
-            CAREER & RESUME
-        ================================================= */}
-
-        <section className="mb-8">
-
-          <ProfileSectionHeader
-            title="Career & Resume"
-            description="Manage your resume and the companies you want to target."
-          />
-
-          <div className="
-            grid
-            grid-cols-1
-            lg:grid-cols-2
-            gap-6
-          ">
-
+          <div className="space-y-5">
+            <ProfileSectionHeader title="Skills" description="Highlight your technical and professional strengths." />
+            <Skills skills={profile.skills} setProfile={setProfile} />
+            <ProfileSectionHeader title="Coding profiles" description="Connect your developer and professional profiles." />
+            <CodingProfiles codingProfiles={profile.codingProfiles} setProfile={setProfile} />
+            <ProfileSectionHeader title="Resume" description="Manage the resume associated with your profile." />
             <ResumeSection />
-
-            <TargetCompanies
-              targetCompanies={
-                profile.targetCompanies
-              }
-              setProfile={setProfile}
-            />
-
+            <ProfileSectionHeader title="Target companies" description="Keep your career goals and preferred employers visible." />
+            <TargetCompanies targetCompanies={profile.targetCompanies} setProfile={setProfile} />
           </div>
-
         </section>
 
-        {/* =================================================
-            SAVE AREA
-        ================================================= */}
-
-        <div className="
-          bg-white
-          border border-[var(--secondary)]
-          rounded-2xl
-          p-5
-          md:p-6
-          flex
-          flex-col
-          sm:flex-row
-          sm:items-center
-          sm:justify-between
-          gap-4
-          sticky
-          bottom-4
-          z-10
-          shadow-lg
-        ">
-
+        <div className="sticky bottom-3 z-20 flex flex-col gap-3 rounded-2xl border border-[#E9C5D3] bg-white/95 p-4 shadow-[0_8px_30px_rgba(58,5,25,0.12)] backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
-
-            <p className="
-              font-semibold
-              text-[var(--text)]
-            ">
-              Keep your profile updated
-            </p>
-
-            <p className="
-              text-sm
-              text-gray-500
-              mt-1
-            ">
-              Save your latest information before leaving this page.
-            </p>
-
+            <p className="text-sm font-extrabold text-[#3A0519]">Ready to update your profile?</p>
+            <p className="mt-1 text-xs text-gray-500">Save your latest information before leaving this page.</p>
           </div>
-
           <button
             onClick={handleSaveProfile}
-            disabled={
-              saving || uploadingImage
-            }
-            className="
-              inline-flex
-              items-center
-              justify-center
-              gap-2
-              bg-[var(--primary)]
-              hover:bg-[var(--accent)]
-              text-white
-              px-7
-              py-3
-              rounded-xl
-              font-semibold
-              text-sm
-              transition
-              disabled:opacity-50
-              disabled:cursor-not-allowed
-              shrink-0
-            "
+            disabled={saving || uploadingImage}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#670D2F] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#3A0519] disabled:cursor-not-allowed disabled:opacity-50"
           >
-
             <FaSave />
-
-            {uploadingImage
-              ? "Uploading Photo..."
-              : saving
-              ? "Saving..."
-              : "Save Profile"}
-
+            {uploadingImage ? "Uploading photo..." : saving ? "Saving..." : "Save Profile"}
           </button>
-
         </div>
-
       </div>
-
     </DashboardLayout>
   );
 }
