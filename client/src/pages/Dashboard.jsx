@@ -278,7 +278,7 @@ function Dashboard() {
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-3 sm:gap-5">
-              <button aria-label="Notifications" title="Notifications" className="relative flex h-9 w-9 items-center justify-center rounded-full text-[#670D2F] transition hover:bg-[#FFF0F5]"><FaBell className="text-lg" /><span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#EF88AD]" /></button>
+              <span aria-label="Notifications" title="Notifications" className="relative flex h-9 w-9 items-center justify-center rounded-full text-[#670D2F]"><FaBell className="text-lg" /><span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#EF88AD]" /></span>
               <span className="hidden h-8 w-px bg-[#F1D5E0] sm:block" />
               <button onClick={() => navigate("/profile")} className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-1 transition hover:bg-[#FFF7FA] sm:pr-2">
                 <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-[#670D2F] text-xs font-bold text-white">{profileImage ? <img src={profileImage} alt={userName} className="h-full w-full object-cover" /> : userInitial}</span>
@@ -326,7 +326,7 @@ function Dashboard() {
 
           <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <MetricCard icon={<FaMicrophone />} label="Mock interviews" value={loading ? "—" : interviewCount} detail={latestInterviewScore !== null ? `Latest score: ${latestInterviewScore}/10` : "Practice your first session"} to="/history" />
-            <MetricCard icon={<FaFileAlt />} label="Resume analysis" value={loading ? "—" : dashboardData?.resume ? "1" : "0"} detail={dashboardData?.resume ? "Resume report available" : "No resume analyzed yet"} to="/resume-analyzer" />
+            <MetricCard icon={<FaFileAlt />} label="Resume analysis" value={loading ? "—" : dashboardData?.resume ? "Ready" : "Not yet"} detail={dashboardData?.resume ? "Resume report available" : "No resume analyzed yet"} to="/resume-analyzer" />
             <MetricCard icon={<FaCalendarAlt />} label="Study roadmap" value={loading ? "—" : studyPlanExists ? "Active" : "Not set"} detail={studyPlanExists ? `${studyPlanDays} days · ${studyPlanHours} hrs/day` : "Plan your preparation"} to="/study-planner" />
             <MetricCard icon={<FaCode />} label="Latest interview" value={latestInterviewScore !== null ? `${latestInterviewScore}/10` : "—"} detail={latestInterviewRole || "No completed session"} to="/history" />
           </section>
