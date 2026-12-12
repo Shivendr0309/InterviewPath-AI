@@ -1,6 +1,6 @@
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
 import dns from "dns";
 import path from "path";
 
@@ -33,7 +33,6 @@ import interviewCommunityRoutes from "./routes/interviewCommunity.routes.js";
 import applicationRoutes from "./routes/applicationRoutes.js";
 import placementIntelligenceRoutes from "./routes/placementIntelligenceRoutes.js";
 
-dotenv.config();
 
 dns.setServers([
   "8.8.8.8",
