@@ -28,6 +28,7 @@ import InterviewExperience from "./pages/InterviewExperience";
 // ================= PROTECTED ROUTE =================
 
 import ProtectedRoute from "./components/ProtectedRoute";
+import { useAuth } from "./context/AuthContext";
 
 // ================= ADMIN =================
 
@@ -45,6 +46,20 @@ import AnalyticsDashboard from "./admin/AnalyticsDashboard";
 import Settings from "./admin/Settings";
 import AdminProfile from "./admin/AdminProfile";
 
+function RootRedirect() {
+  const { loading, isAuthenticated } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#FFFBFC]">
+        <p className="text-[#670D2F] font-semibold">Loading InterviewPath AI...</p>
+      </div>
+    );
+  }
+
+  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <Home />;
+}
+
 function App() {
   return (
     <Routes>
@@ -52,7 +67,7 @@ function App() {
 
       <Route
         path="/"
-        element={<Navigate to="/login" replace />}
+        element={<RootRedirect />}
       />
 
       <Route
