@@ -1,3 +1,5 @@
+import dotenv from "dotenv";
+dotenv.config();
 import ResumeAnalysis from "../models/ResumeAnalysis.js";
 import InterviewSession from "../models/InterviewSession.js";
 import StudyPlan from "../models/StudyPlan.js";
@@ -65,7 +67,7 @@ export const getPlacementIntelligence = async (req, res) => {
     const missionDocs = await Promise.all(missions.slice(0, 5).map((mission) =>
       PlacementMission.findOneAndUpdate(
         { userId, dayKey, missionId: mission.id },
-        { $setOnInsert: { ...mission, userId, dayKey, status: "pending" } },
+        { $setOnInsert: { missionId: mission.id, title: mission.title, detail: mission.detail, action: mission.action, href: mission.href, priority: mission.priority, userId, dayKey, status: "pending" } },
         { upsert: true, new: true, setDefaultsOnInsert: true }
       )
     ));
