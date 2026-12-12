@@ -20,6 +20,9 @@ function PlacementReadiness() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [assistantQuestion, setAssistantQuestion] = useState("");
+  const [assistantAnswer, setAssistantAnswer] = useState("");
+  const [assistantLoading, setAssistantLoading] = useState(false);
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try { const response = await api.get("/placement-intelligence"); setData(response.data.data); }
@@ -27,6 +30,24 @@ function PlacementReadiness() {
     finally { setLoading(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
+
+  const updateMission = async (mission, status) => {
+    try {
+      await api.patch(`/placement-intelligence/missions/${encodeURIComponent(mission.id)}`, { status });
+      setData((current) => ({ ...current, missions: current.missions.map((item) => item.id === mission.id ? { ...item, status, completedAt: status === "completed" ? new Date().toISOString() : null } : item) }));
+    } catch (err) { setError(err.response?.data?.message || "Could not update mission."); }
+  };
+
+  const askAssistant = async (event) => {
+    event.preventDefault();
+    if (!assistantQuestion.trim()) return;
+    setAssistantLoading(true); setAssistantAnswer("");
+    try {
+      const response = await api.post("/placement-intelligence/assistant", { question: assistantQuestion.trim() });
+      setAssistantAnswer(response.data.answer || "No answer was returned.");
+    } catch (err) { setAssistantAnswer(err.response?.data?.message || "The assistant is unavailable right now."); }
+    finally { setAssistantLoading(false); }
+  };
 
   return <DashboardLayout title="Placement Readiness" subtitle="A data-backed view of your preparation, skill gaps and next best actions.">
     <div className="mb-6 flex items-center justify-between gap-3"><Link to="/dashboard" className="text-sm font-semibold text-[#670D2F] hover:underline">← Dashboard</Link><button onClick={load} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-[#EBC7D6] px-4 py-2.5 text-sm font-semibold text-[#670D2F] disabled:opacity-50"><FaRedo /> Refresh insights</button></div>
@@ -50,7 +71,19 @@ function PlacementReadiness() {
         </div>
         <div className="rounded-2xl border border-[#F1D5E0] bg-white p-5"><h2 className="text-lg font-extrabold text-[#3A0519]">Upcoming application deadlines</h2><div className="mt-4 space-y-3">{data.upcoming.length ? data.upcoming.map((x,i)=><div key={`${x.companyName}-${i}`} className="rounded-xl border border-[#F7E8EE] p-3"><div className="flex items-center justify-between gap-2"><strong className="text-sm text-[#3A0519]">{x.companyName}</strong><span className="text-xs text-gray-500">{dateLabel(x.deadline)}</span></div><p className="mt-1 text-xs text-gray-500">{x.role}</p>{x.nextAction && <p className="mt-2 text-xs text-[#670D2F]">Next: {x.nextAction}{x.nextActionDate ? ` · ${dateLabel(x.nextActionDate)}` : ""}</p>}</div>) : <p className="text-sm text-gray-500">No upcoming deadlines in your application tracker.</p>}</div><Link to="/applications" className="mt-4 inline-block text-sm font-bold text-[#670D2F] hover:underline">Manage applications →</Link></div>
       </section>
-      <section><div className="mb-4"><h2 className="text-xl font-extrabold text-[#3A0519]">Your next best actions</h2><p className="mt-1 text-sm text-gray-500">Suggested from the activity currently available in your account.</p></div><div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{data.missions.map((mission)=>{const Icon=icons[mission.id] || FaCheckCircle;return <article key={mission.id} className="rounded-2xl border border-[#F1D5E0] bg-white p-5"><div className="flex items-center justify-between"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF0F5] text-[#670D2F]"><Icon/></span><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${mission.priority==="High"?"bg-rose-50 text-rose-700":"bg-amber-50 text-amber-700"}`}>{mission.priority} priority</span></div><h3 className="mt-4 font-extrabold text-[#3A0519]">{mission.title}</h3><p className="mt-2 min-h-12 text-sm leading-6 text-gray-500">{mission.detail}</p><Link to={mission.href} className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#670D2F] hover:underline">{mission.action}<FaArrowUp className="rotate-45"/></Link></article>})}</div></section>
+      <section><div className="mb-4"><h2 className="text-xl font-extrabold text-[#3A0519]">Your next best actions</h2><p className="mt-1 text-sm text-gray-500">Suggested from the activity currently available in your account.</p></div><div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{data.missions.map((mission)=>{const Icon=icons[mission.id] || FaCheckCircle;return <article key={mission.id} className="rounded-2xl border border-[#F1D5E0] bg-white p-5"><div className="flex items-center justify-between"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF0F5] text-[#670D2F]"><Icon/></span><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${mission.priority==="High"?"bg-rose-50 text-rose-700":"bg-amber-50 text-amber-700"}`}>{mission.priority} priority</span></div><h3 className="mt-4 font-extrabold text-[#3A0519]">{mission.title}</h3><p className="mt-2 min-h-12 text-sm leading-6 text-gray-500">{mission.detail}</p><div className="mt-4 flex flex-wrap items-center justify-between gap-3">{mission.status === "completed" ? <span className="inline-flex items-center gap-2 text-sm font-bold text-emerald-700"><FaCheckCircle/> Completed today</span> : <Link to={mission.href} className="inline-flex items-center gap-2 text-sm font-bold text-[#670D2F] hover:underline">{mission.action}<FaArrowUp className="rotate-45"/></Link>}<button onClick={() => updateMission(mission, mission.status === "completed" ? "pending" : "completed")} className="rounded-lg border border-[#EBC7D6] px-3 py-2 text-xs font-bold text-[#670D2F] hover:bg-[#FFF7FA]">{mission.status === "completed" ? "Undo" : "Mark complete"}</button></div></article>})}</div></section>
+      <section className="mt-8 rounded-2xl border border-[#F1D5E0] bg-white p-5">
+        <div className="mb-4"><h2 className="text-xl font-extrabold text-[#3A0519]">Readiness progress history</h2><p className="mt-1 text-sm text-gray-500">Your daily saved readiness snapshots. A point is recorded when this page refreshes each day.</p></div>
+        {data.history?.length ? <div className="flex h-48 items-end gap-2 overflow-x-auto border-b border-[#F1D5E0] pb-2">{data.history.map((point) => <div key={point.date} className="flex min-w-10 flex-1 flex-col items-center justify-end gap-2"><span className="text-[11px] font-bold text-[#670D2F]">{point.score}</span><div title={`${point.date}: ${point.score}/100`} className="w-full max-w-12 rounded-t-lg bg-[#A53860]" style={{height:`${Math.max(4,point.score)}%`}}/><span className="text-[10px] text-gray-400">{new Date(point.date+"T00:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"})}</span></div>)}</div> : <p className="text-sm text-gray-500">Your trend will appear as daily snapshots are collected.</p>}
+      </section>
+      <section className="mt-6 rounded-2xl border border-[#F1D5E0] bg-white p-5">
+        <div className="mb-4"><h2 className="text-xl font-extrabold text-[#3A0519]">AI Placement Assistant</h2><p className="mt-1 text-sm text-gray-500">Ask for a study strategy, interview practice plan, resume priorities or help deciding what to focus on next. Answers use your saved InterviewPath activity.</p></div>
+        <form onSubmit={askAssistant} className="flex flex-col gap-3 sm:flex-row">
+          <input value={assistantQuestion} onChange={(event)=>setAssistantQuestion(event.target.value)} maxLength={2000} placeholder="e.g. What should I focus on this week to improve my readiness?" className="min-w-0 flex-1 rounded-xl border border-[#EBC7D6] px-4 py-3 text-sm outline-none focus:border-[#A53860]" />
+          <button type="submit" disabled={assistantLoading || !assistantQuestion.trim()} className="rounded-xl bg-[#670D2F] px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{assistantLoading ? "Thinking..." : "Ask assistant"}</button>
+        </form>
+        {assistantAnswer && <div className="mt-4 whitespace-pre-wrap rounded-xl bg-[#FFF7FA] p-4 text-sm leading-7 text-gray-700">{assistantAnswer}</div>}
+      </section>
       <p className="mt-7 text-xs text-gray-400"><FaClock className="mr-1 inline"/> Updated {new Date(data.generatedAt).toLocaleString()} · This is a preparation indicator, not a prediction of hiring outcomes.</p>
     </>}
   </DashboardLayout>;
