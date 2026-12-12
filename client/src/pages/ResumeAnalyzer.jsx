@@ -280,7 +280,7 @@ function AnalysisResults({ analysis, score, scoreColor, onExport, onReset }) {
 
         {activeTab === "sections" && (
           <div className="grid h-full min-h-0 grid-cols-1 content-start gap-2 sm:grid-cols-2">
-            {sections.length ? sections.map((section, i) => (
+            {sections.length ? sections.slice(0, 4).map((section, i) => (
               <article key={section.name + i} className="min-w-0 rounded-xl border border-[#F1D5E0] bg-[#FFFBFC] p-3">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="truncate text-xs font-bold text-[#3A0519]">{section.name}</h3>
@@ -290,12 +290,13 @@ function AnalysisResults({ analysis, score, scoreColor, onExport, onReset }) {
                 {section.recommendations?.length > 0 && <p className="mt-1 line-clamp-2 text-[11px] text-[#A53860]">{section.recommendations.slice(0, 2).join(" · ")}</p>}
               </article>
             )) : <p className="text-sm text-gray-500">No section review returned.</p>}
+            {sections.length > 4 && <p className="text-[11px] text-gray-400 sm:col-span-2">Showing 4 of {sections.length} sections. Export the report for the complete review.</p>}
           </div>
         )}
 
         {activeTab === "rewrites" && (
           <div className="grid h-full min-h-0 grid-cols-1 content-start gap-2 md:grid-cols-2">
-            {rewrites.length ? rewrites.map((item, i) => (
+            {rewrites.length ? rewrites.slice(0, 2).map((item, i) => (
               <article key={i} className="min-w-0 rounded-xl border border-[#F1D5E0] bg-[#FFFBFC] p-3">
                 <p className="text-[10px] font-bold uppercase tracking-wide text-gray-400">Original</p>
                 <p className="mt-1 line-clamp-2 text-xs leading-5 text-gray-600">{item.original}</p>
@@ -304,18 +305,20 @@ function AnalysisResults({ analysis, score, scoreColor, onExport, onReset }) {
                 <p className="mt-1 line-clamp-1 text-[11px] text-gray-500">{item.reason}</p>
               </article>
             )) : <p className="text-sm text-gray-500">No safe bullet rewrites identified. Add detailed factual project or experience bullets to receive suggestions.</p>}
+            {rewrites.length > 2 && <p className="text-[11px] text-gray-400 md:col-span-2">Showing 2 of {rewrites.length} rewrites. Export the report for all suggestions.</p>}
             <p className="self-end text-[11px] text-gray-400 md:col-span-2">Only use suggested statements that accurately reflect your work.</p>
           </div>
         )}
 
         {activeTab === "actions" && (
           <div className="grid h-full min-h-0 grid-cols-1 content-start gap-2 sm:grid-cols-2">
-            {actions.length ? actions.map((item, i) => (
+            {actions.length ? actions.slice(0, 4).map((item, i) => (
               <div key={i} className="flex min-w-0 items-start gap-3 rounded-xl border border-[#F1D5E0] bg-[#FFFBFC] p-3">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FCE5ED] text-xs font-bold text-[#A53860]">{i + 1}</span>
                 <p className="line-clamp-3 text-xs leading-5 text-gray-700">{item}</p>
               </div>
             )) : <p className="text-sm text-gray-500">No action items returned.</p>}
+            {actions.length > 4 && <p className="text-[11px] text-gray-400 sm:col-span-2">Showing 4 of {actions.length} actions. Export the report for the complete plan.</p>}
             <p className="text-[11px] leading-4 text-gray-400 sm:col-span-2">{analysis.disclaimer || "AI-generated guidance is an estimate and does not guarantee an ATS result. Verify all suggested edits."}</p>
           </div>
         )}
