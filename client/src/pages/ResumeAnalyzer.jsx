@@ -172,8 +172,7 @@ function ResumeAnalyzer() {
           </section>
         ) : (
           <div className="min-h-0 flex-1 overflow-hidden py-3">
-            <AnalysisResults analysis={analysis} score={score} scoreColor={scoreColor} onExport={exportReport} onReset={reset} />
-            {message && <p role="status" className="mt-1 text-center text-xs text-green-700">{message}</p>}
+            <AnalysisResults analysis={analysis} score={score} scoreColor={scoreColor} onExport={exportReport} onReset={reset} statusMessage={message} />
           </div>
         )}
       </div>
@@ -194,7 +193,7 @@ function TagSection({ title, items = [], tone = "default" }) {
 function ListSection({ title, icon, items = [] }) {
   return <div className={card}><div className="flex items-center gap-3 mb-4"><div className={iconBox}>{icon}</div><h3 className="text-xl font-bold">{title}</h3></div>{items.length ? <ul className="space-y-3">{items.map((item, i) => <li key={i} className="flex gap-3 text-sm text-gray-600 leading-6"><FaCheckCircle className="text-[#A53860] mt-1 shrink-0" />{item}</li>)}</ul> : <p className="text-sm text-gray-400">No items identified.</p>}</div>;
 }
-function AnalysisResults({ analysis, score, scoreColor, onExport, onReset }) {
+function AnalysisResults({ analysis, score, scoreColor, onExport, onReset, statusMessage }) {
   const [activeTab, setActiveTab] = useState("overview");
   const breakdown = analysis.scoreBreakdown || {};
   const skills = analysis.skills || { matched: analysis.skillsFound || [], missing: analysis.missingKeywords || [], partial: [] };
@@ -216,7 +215,7 @@ function AnalysisResults({ analysis, score, scoreColor, onExport, onReset }) {
       <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h2 className="text-xl font-extrabold text-[#3A0519] sm:text-2xl">Resume analysis</h2>
-          <p className="text-xs text-gray-500">Your AI-generated review is ready.</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><p className="text-xs text-gray-500">Your AI-generated review is ready.</p>{statusMessage && <p role="status" className="text-[11px] font-medium text-green-700">{statusMessage}</p>}</div>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <button onClick={onExport} className="rounded-lg bg-[#670D2F] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#3A0519]"><FaDownload className="mr-1.5 inline" /> Export report</button>
