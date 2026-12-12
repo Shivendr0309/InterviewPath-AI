@@ -154,9 +154,9 @@ function ApplicationTracker() {
 
       <section className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <SummaryCard label="Total results" value={pagination.total || 0} />
-        <SummaryCard label="Applied" value={counts.applied || 0} />
-        <SummaryCard label="Interviews" value={counts.interview || 0} />
-        <SummaryCard label="Offers" value={counts.offer || 0} />
+        <SummaryCard label="Applied on page" value={counts.applied || 0} />
+        <SummaryCard label="Interviews on page" value={counts.interview || 0} />
+        <SummaryCard label="Offers on page" value={counts.offer || 0} />
       </section>
 
       <section className="mb-6 rounded-2xl border border-[#F1D5E0] bg-white p-4 shadow-sm">
