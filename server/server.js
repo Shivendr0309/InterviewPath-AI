@@ -30,6 +30,7 @@ import settingsAdminRoutes from "./routes/settings.routes.js";
 import analyticsRoutes from "./routes/analyticsRoutes.js";
 import userAdminRoutes from "./routes/user.routes.js";
 import interviewCommunityRoutes from "./routes/interviewCommunity.routes.js";
+import applicationRoutes from "./routes/applicationRoutes.js";
 
 dotenv.config();
 
@@ -111,6 +112,11 @@ app.use(
 app.use(
   "/api/v1/profile",
   profileRoutes
+);
+
+app.use(
+  "/api/v1/applications",
+  applicationRoutes
 );
 
 // ================= ADMIN ROUTES =================
