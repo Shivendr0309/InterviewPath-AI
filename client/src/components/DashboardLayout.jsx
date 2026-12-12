@@ -150,11 +150,11 @@ function DashboardLayout({
     <>
       {/* LOGO */}
 
-      <div className="p-5 border-b border-[var(--secondary)] flex items-center justify-center min-h-[76px]">
+      <div className="p-5 border-b border-white/10 flex items-center justify-center min-h-[76px]">
 
         <Link
           to="/dashboard"
-          className={`font-bold text-[var(--primary)] whitespace-nowrap transition-all duration-300 ${
+          className={`font-bold text-white whitespace-nowrap transition-all duration-300 ${
             sidebarOpen
               ? "text-2xl"
               : "text-xl"
@@ -191,8 +191,8 @@ function DashboardLayout({
                   : "justify-center px-2"
               } py-3 rounded-xl font-medium transition-all duration-200 ${
                 isActive
-                  ? "bg-[var(--background)] text-[var(--primary)]"
-                  : "text-[var(--text)] hover:bg-[var(--background)] hover:text-[var(--primary)]"
+                  ? "bg-[#A53860] text-white shadow-sm"
+                  : "text-white/75 hover:bg-white/10 hover:text-white"
               }`
             }
           >
@@ -215,7 +215,7 @@ function DashboardLayout({
 
       {/* LOGOUT */}
 
-      <div className="p-3 border-t border-[var(--secondary)]">
+      <div className="p-3 border-t border-white/10">
 
         <button
           onClick={handleLogout}
@@ -228,7 +228,7 @@ function DashboardLayout({
             sidebarOpen
               ? "gap-3 px-4"
               : "justify-center px-2"
-          } py-3 rounded-xl text-[var(--text)] hover:bg-red-50 hover:text-red-600 transition`}
+          } py-3 rounded-xl text-white/75 hover:bg-white/10 hover:text-white transition`}
         >
 
           <FaSignOutAlt />
@@ -259,7 +259,7 @@ function DashboardLayout({
         }`}
       >
 
-        <aside className="h-screen sticky top-0 bg-white border-r border-[var(--secondary)] flex flex-col">
+        <aside className="h-screen sticky top-0 bg-[#3A0519] text-white border-r border-white/10 flex flex-col">
 
           <SidebarContent />
 
@@ -272,7 +272,7 @@ function DashboardLayout({
           onClick={() =>
             setSidebarOpen(!sidebarOpen)
           }
-          className="absolute top-7 -right-3 w-7 h-7 bg-white border border-[var(--secondary)] rounded-full flex items-center justify-center text-gray-400 hover:text-[var(--primary)] hover:shadow-md transition-all duration-200 z-40"
+          className="absolute top-7 -right-3 w-7 h-7 bg-[#3A0519] border border-white/20 rounded-full flex items-center justify-center text-white/80 hover:bg-[#670D2F] hover:text-white hover:shadow-md transition-all duration-200 z-40"
           title={
             sidebarOpen
               ? "Collapse Sidebar"
@@ -305,16 +305,16 @@ function DashboardLayout({
           />
 
 
-          <aside className="relative z-10 w-72 h-full bg-white flex flex-col">
+          <aside className="relative z-10 w-72 h-full bg-[#3A0519] text-white flex flex-col">
 
-            <div className="p-5 border-b border-[var(--secondary)] flex justify-between items-center">
+            <div className="p-5 border-b border-white/10 flex justify-between items-center">
 
               <Link
                 to="/dashboard"
                 onClick={() =>
                   setMobileMenuOpen(false)
                 }
-                className="text-xl font-bold text-[var(--primary)]"
+                className="text-xl font-bold text-white"
               >
                 InterviewPath AI
               </Link>
@@ -345,8 +345,8 @@ function DashboardLayout({
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition ${
                       isActive
-                        ? "bg-[var(--background)] text-[var(--primary)]"
-                        : "text-[var(--text)] hover:bg-[var(--background)]"
+                        ? "bg-[#A53860] text-white shadow-sm"
+                        : "text-white/75 hover:bg-white/10 hover:text-white"
                     }`
                   }
                 >
@@ -366,11 +366,11 @@ function DashboardLayout({
             </nav>
 
 
-            <div className="p-4 border-t border-[var(--secondary)]">
+            <div className="p-4 border-t border-white/10">
 
               <button
                 onClick={handleLogout}
-                className="flex items-center gap-3 px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg transition w-full"
+                className="flex items-center gap-3 px-3 py-2 text-white/75 hover:bg-white/10 hover:text-white rounded-lg transition w-full"
               >
 
                 <FaSignOutAlt />
