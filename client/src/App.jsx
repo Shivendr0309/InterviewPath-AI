@@ -24,6 +24,7 @@ import SubmissionHistory from "./pages/SubmissionHistory";
 
 import RoleExplorer from "./pages/RoleExplorer";
 import InterviewExperience from "./pages/InterviewExperience";
+import ApplicationTracker from "./pages/ApplicationTracker";
 
 // ================= PROTECTED ROUTE =================
 
@@ -128,6 +129,17 @@ function App() {
         element={
           <ProtectedRoute>
             <StudyPlanner />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ================= APPLICATION TRACKER ================= */}
+
+      <Route
+        path="/applications"
+        element={
+          <ProtectedRoute>
+            <ApplicationTracker />
           </ProtectedRoute>
         }
       />
