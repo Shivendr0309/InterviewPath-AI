@@ -29,6 +29,7 @@ import {
   FaChevronDown,
   FaTimes,
   FaClock,
+  FaBars,
 } from "react-icons/fa";
 
 function Dashboard() {
