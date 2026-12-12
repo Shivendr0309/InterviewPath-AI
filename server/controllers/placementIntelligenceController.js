@@ -25,6 +25,7 @@ export const getPlacementIntelligence = async (req, res) => {
     ]);
 
     const accepted = submissions.filter((item) => item.passed).length;
+    const solvedProblemIds = new Set(submissions.filter((item) => item.passed && item.problemId?._id).map((item) => String(item.problemId._id)));
     const acceptanceRate = submissions.length ? Math.round((accepted / submissions.length) * 100) : 0;
     const completedTasks = plans.reduce((sum, plan) => sum + (plan.completedTasks?.length || 0), 0);
     const totalTasks = plans.reduce((sum, plan) => sum + (plan.plan || []).reduce((n, day) => n + (day.tasks?.length || 0), 0), 0);
@@ -49,11 +50,31 @@ export const getPlacementIntelligence = async (req, res) => {
       topicStats[topic].attempts += 1;
       if (item.passed) topicStats[topic].accepted += 1;
     });
-    const weakTopics = Object.entries(topicStats)
-      .filter(([, stats]) => stats.attempts >= 2 && stats.accepted / stats.attempts < 0.5)
-      .map(([topic, stats]) => ({ topic, attempts: stats.attempts, acceptanceRate: Math.round(stats.accepted / stats.attempts * 100) }))
-      .sort((a, b) => a.acceptanceRate - b.acceptanceRate)
+    const topicBreakdown = Object.entries(topicStats)
+      .map(([topic, stats]) => ({ topic, attempts: stats.attempts, accepted: stats.accepted, acceptanceRate: Math.round(stats.accepted / stats.attempts * 100) }))
+      .sort((a, b) => a.acceptanceRate - b.acceptanceRate || b.attempts - a.attempts);
+    const weakTopics = topicBreakdown
+      .filter((item) => item.attempts >= 2 && item.acceptanceRate < 50)
       .slice(0, 5);
+    const activityByDay = {};
+    const today = new Date();
+    for (let offset = 6; offset >= 0; offset -= 1) {
+      const date = new Date(today);
+      date.setDate(today.getDate() - offset);
+      activityByDay[date.toISOString().slice(0, 10)] = 0;
+    }
+    submissions.forEach((item) => {
+      const day = new Date(item.createdAt).toISOString().slice(0, 10);
+      if (Object.hasOwn(activityByDay, day)) activityByDay[day] += 1;
+    });
+    const codingProgress = {
+      totalAttempts: submissions.length,
+      acceptedSubmissions: accepted,
+      solvedProblems: solvedProblemIds.size,
+      activeDaysLast7: Object.values(activityByDay).filter((count) => count > 0).length,
+      dailyActivity: Object.entries(activityByDay).map(([date, attempts]) => ({ date, attempts })),
+      topics: topicBreakdown,
+    };
 
     const weakInterviewAreas = unique(interviews.flatMap((item) => item.weakAreas || [])).slice(0, 8);
     const missingKeywords = unique(resume?.missingKeywords || resume?.skills?.missing || []).slice(0, 10);
@@ -64,14 +85,16 @@ export const getPlacementIntelligence = async (req, res) => {
     if (!plans.length || studyProgress < 60) missions.push({ id: "study", title: "Make progress on a study plan", detail: plans.length ? `Your saved plans are ${studyProgress}% complete. Finish one pending task today.` : "Create a short study plan for your highest-priority placement skill.", action: "Open study planner", href: "/study-planner", priority: "Medium" });
     if (missingKeywords.length) missions.push({ id: "skills", title: "Close a resume skill gap", detail: `Review and evidence these missing keywords: ${missingKeywords.slice(0, 4).join(", ")}.`, action: "Review resume gaps", href: "/resume-analyzer", priority: "Medium" });
 
-    const missionDocs = await Promise.all(missions.slice(0, 5).map((mission) =>
+    await Promise.all(missions.slice(0, 5).map((mission) =>
       PlacementMission.findOneAndUpdate(
         { userId, dayKey, missionId: mission.id },
         { $setOnInsert: { missionId: mission.id, title: mission.title, detail: mission.detail, action: mission.action, href: mission.href, priority: mission.priority, userId, dayKey, status: "pending" } },
         { upsert: true, new: true, setDefaultsOnInsert: true }
       )
     ));
-    const todayMissions = await PlacementMission.find({ userId, dayKey }).sort({ priority: 1, createdAt: 1 }).lean();
+    const todayMissions = await PlacementMission.find({ userId, dayKey }).sort({ createdAt: 1 }).lean();
+    const priorityOrder = { High: 0, Medium: 1, Low: 2 };
+    todayMissions.sort((a, b) => (priorityOrder[a.priority] ?? 3) - (priorityOrder[b.priority] ?? 3));
     const persistedMissions = todayMissions.map((mission) => ({
       id: mission.missionId, title: mission.title, detail: mission.detail,
       action: mission.action, href: mission.href, priority: mission.priority,
@@ -106,6 +129,7 @@ export const getPlacementIntelligence = async (req, res) => {
           consistency: { score: studyScore, weight: 10, available: totalTasks > 0, label: "Study plan completion", completedTasks, totalTasks },
         },
         gaps: { missingKeywords, weakInterviewAreas, weakTopics },
+        codingProgress,
         missions: persistedMissions,
         history: history.reverse().map(({ dayKey: date, score, components }) => ({ date, score, components })),
         upcoming,
