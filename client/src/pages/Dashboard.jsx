@@ -380,6 +380,36 @@ function Dashboard() {
   );
 }
 
+
+function ProgressItem({ title, description, current = 0, total = 100, icon }) {
+  const safeTotal = Number(total) > 0 ? Number(total) : 100;
+  const numericCurrent = Number(current);
+  const percentage = Number.isFinite(numericCurrent)
+    ? Math.min(100, Math.max(0, (numericCurrent / safeTotal) * 100))
+    : 0;
+
+  return (
+    <div className="flex items-center gap-3">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFF0F5] text-sm text-[#A53860]">
+        {icon}
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <span className="text-xs font-bold text-[#3A0519]">{title}</span>
+          <span className="text-xs font-extrabold tabular-nums text-[#670D2F]">{Math.round(percentage)}%</span>
+        </div>
+        <p className="mt-0.5 truncate text-[10px] text-gray-500">{description}</p>
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#FCE5ED]">
+          <div
+            className="h-full rounded-full bg-[#A53860] transition-[width] duration-500"
+            style={{ width: `${percentage}%` }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function MetricCard({ icon, label, value, detail, to }) {
   return (
     <Link to={to} className="group flex min-w-0 items-center gap-3 rounded-2xl border border-[#F1D5E0] bg-white p-4 shadow-[0_3px_14px_rgba(58,5,25,0.03)] transition hover:-translate-y-0.5 hover:border-[#E7B9CB] hover:shadow-md">
