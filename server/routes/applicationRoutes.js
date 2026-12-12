@@ -5,6 +5,7 @@ import {
   createApplication,
   deleteApplication,
   getApplicationById,
+  getApplicationSummary,
   getApplications,
   updateApplication,
 } from "../controllers/applicationController.js";
@@ -12,6 +13,7 @@ import {
 const router = express.Router();
 
 router.use(authMiddleware);
+router.get("/summary", getApplicationSummary);
 router.get("/", getApplications);
 router.post("/", createApplication);
 router.get("/:id", getApplicationById);
