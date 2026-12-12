@@ -44,6 +44,9 @@ function DashboardLayout({
   const [mobileMenuOpen, setMobileMenuOpen] =
     useState(false);
 
+  // Keep the navigation sidebar visible only on the main dashboard.
+  const showSidebar = location.pathname === "/dashboard";
+
   // ================= LOGOUT =================
 
   const handleLogout = () => {
@@ -251,6 +254,7 @@ function DashboardLayout({
 
       {/* ================= DESKTOP SIDEBAR ================= */}
 
+      {showSidebar && (
       <div
         className={`hidden md:block relative transition-all duration-300 ${
           sidebarOpen
@@ -289,11 +293,12 @@ function DashboardLayout({
         </button>
 
       </div>
+      )}
 
 
       {/* ================= MOBILE SIDEBAR ================= */}
 
-      {mobileMenuOpen && (
+      {showSidebar && mobileMenuOpen && (
 
         <div className="fixed inset-0 z-50 md:hidden">
 
@@ -404,14 +409,16 @@ function DashboardLayout({
 
             {/* MOBILE MENU */}
 
-            <button
-              onClick={() =>
-                setMobileMenuOpen(true)
-              }
-              className="md:hidden w-10 h-10 rounded-lg border border-[var(--secondary)] flex items-center justify-center hover:bg-[var(--background)]"
-            >
-              <FaBars />
-            </button>
+            {showSidebar && (
+              <button
+                onClick={() =>
+                  setMobileMenuOpen(true)
+                }
+                className="md:hidden w-10 h-10 rounded-lg border border-[var(--secondary)] flex items-center justify-center hover:bg-[var(--background)]"
+              >
+                <FaBars />
+              </button>
+            )}
 
 
             {/* BACK BUTTON */}
