@@ -76,7 +76,7 @@ function Login() {
         "Login Successful 🎉"
       );
 
-      navigate("/home");
+      navigate("/dashboard", { replace: true });
 
     } catch (err) {
 
