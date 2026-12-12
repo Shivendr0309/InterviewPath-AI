@@ -99,6 +99,42 @@ export const createApplication = async (req, res) => {
   }
 };
 
+export const getApplicationSummary = async (req, res) => {
+  try {
+    const userId = new mongoose.Types.ObjectId(req.user.id);
+    const [statusCounts, total, upcomingDeadlines, recentApplications] = await Promise.all([
+      Application.aggregate([
+        { $match: { userId } },
+        { $group: { _id: "$status", count: { $sum: 1 } } },
+      ]),
+      Application.countDocuments({ userId }),
+      Application.countDocuments({
+        userId,
+        deadline: { $gte: new Date(), $lte: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) },
+        status: { $nin: ["offer", "rejected", "withdrawn"] },
+      }),
+      Application.find({ userId }).sort({ updatedAt: -1 }).limit(5)
+        .select("companyName role status deadline updatedAt").lean(),
+    ]);
+
+    const byStatus = Object.fromEntries(STATUSES.map((status) => [status, 0]));
+    statusCounts.forEach(({ _id, count }) => { byStatus[_id] = count; });
+
+    return res.status(200).json({
+      success: true,
+      summary: {
+        total,
+        byStatus,
+        active: total - byStatus.offer - byStatus.rejected - byStatus.withdrawn,
+        upcomingDeadlines,
+        recentApplications,
+      },
+    });
+  } catch (error) {
+    return sendError(res, error, "Get application summary error:");
+  }
+};
+
 export const getApplications = async (req, res) => {
   try {
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
