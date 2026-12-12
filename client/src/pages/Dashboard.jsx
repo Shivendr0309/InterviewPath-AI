@@ -354,6 +354,7 @@ function Dashboard() {
               <div className="mb-4"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#A53860]">Jump right in</p><h2 className="mt-1 text-lg font-extrabold text-[#3A0519]">Quick tools</h2></div>
               <div className="grid gap-2.5 sm:grid-cols-2">
                 <QuickTool to="/applications" icon={<FaBriefcase />} title="Application Tracker" description="Track companies, deadlines and interview stages" />
+                <QuickTool to="/placement-readiness" icon={<FaBullseye />} title="Placement Readiness" description="Measure preparation and identify skill gaps" />
                 <QuickTool to="/resume-analyzer" icon={<FaFileAlt />} title="Resume Analyzer" description="Check ATS score and get improvements" />
                 <QuickTool to="/mock-interview" icon={<FaMicrophone />} title="AI Mock Interview" description="Practice with AI and get feedback" />
                 <QuickTool to="/study-planner" icon={<FaCalendarAlt />} title="Study Planner" description="Create a personalized roadmap" />
