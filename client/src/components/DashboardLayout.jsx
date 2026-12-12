@@ -22,6 +22,7 @@ import {
   FaBriefcase,
   FaChevronLeft,
   FaChevronRight,
+  FaBullseye,
 } from "react-icons/fa";
 
 import { useState } from "react";
@@ -99,6 +100,11 @@ function DashboardLayout({
       to: "/dashboard",
       label: "Dashboard",
       icon: <FaHome />,
+    },
+    {
+      to: "/placement-readiness",
+      label: "Placement Readiness",
+      icon: <FaBullseye />,
     },
     {
       to: "/profile",
