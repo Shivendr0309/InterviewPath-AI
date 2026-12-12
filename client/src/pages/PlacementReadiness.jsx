@@ -63,6 +63,28 @@ function PlacementReadiness() {
         <div className="rounded-3xl border border-[#F1D5E0] bg-white p-6"><p className="text-sm font-bold text-[#3A0519]">Preparation snapshot</p><div className="mt-5 space-y-4 text-sm"><div className="flex justify-between"><span className="text-gray-500">Accepted submissions</span><strong>{data.components.coding.accepted}/{data.components.coding.total}</strong></div><div className="flex justify-between"><span className="text-gray-500">Mock interviews</span><strong>{data.components.interviews.sessions}</strong></div><div className="flex justify-between"><span className="text-gray-500">Study tasks done</span><strong>{data.components.consistency.completedTasks}/{data.components.consistency.totalTasks}</strong></div><div className="flex justify-between"><span className="text-gray-500">Coding acceptance</span><strong>{data.components.coding.acceptanceRate}%</strong></div></div></div>
       </section>
       <section className="mb-8"><div className="mb-4"><h2 className="text-xl font-extrabold text-[#3A0519]">Readiness breakdown</h2><p className="mt-1 text-sm text-gray-500">Weights: resume 30%, coding 30%, interviews 30%, consistency 10%.</p></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><ScoreCard item={data.components.resume} name="Resume strength"/><ScoreCard item={data.components.coding} name="Coding performance"/><ScoreCard item={data.components.interviews} name="Interview performance"/><ScoreCard item={data.components.consistency} name="Study consistency"/></div></section>
+      <section className="mb-8 rounded-2xl border border-[#F1D5E0] bg-white p-5">
+        <div className="mb-5"><h2 className="text-xl font-extrabold text-[#3A0519]">DSA progress tracker</h2><p className="mt-1 text-sm text-gray-500">Your submitted coding activity, solved-problem breadth and topic-wise performance.</p></div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl bg-[#FFF7FA] p-4"><p className="text-xs text-gray-500">Unique problems solved</p><strong className="mt-1 block text-2xl text-[#670D2F]">{data.codingProgress.solvedProblems}</strong></div>
+          <div className="rounded-xl bg-[#FFF7FA] p-4"><p className="text-xs text-gray-500">Submissions (all time)</p><strong className="mt-1 block text-2xl text-[#670D2F]">{data.codingProgress.totalAttempts}</strong></div>
+          <div className="rounded-xl bg-[#FFF7FA] p-4"><p className="text-xs text-gray-500">Active coding days · last 7</p><strong className="mt-1 block text-2xl text-[#670D2F]">{data.codingProgress.activeDaysLast7}/7</strong></div>
+        </div>
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          <div><h3 className="mb-3 text-sm font-bold text-[#3A0519]">Last 7 days activity</h3>
+            <div className="flex h-32 items-end gap-2 border-b border-[#F1D5E0] pb-2">
+              {data.codingProgress.dailyActivity.map((day) => {
+                const maxAttempts = Math.max(1, ...data.codingProgress.dailyActivity.map((item) => item.attempts));
+                return <div key={day.date} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"><span className="text-[10px] font-semibold text-[#670D2F]">{day.attempts || ""}</span><div title={`${day.date}: ${day.attempts} submissions`} className="w-full max-w-10 rounded-t-md bg-[#A53860]" style={{height: day.attempts ? `${Math.max(8, day.attempts / maxAttempts * 78)}%` : "3px"}}/><span className="text-[10px] text-gray-400">{new Date(day.date+"T00:00:00").toLocaleDateString(undefined,{weekday:"short"})}</span></div>
+              })}
+            </div>
+          </div>
+          <div><h3 className="mb-3 text-sm font-bold text-[#3A0519]">Topic-wise performance</h3>
+            {data.codingProgress.topics.length ? <div className="space-y-3">{data.codingProgress.topics.slice(0,6).map((topic) => <div key={topic.topic}><div className="mb-1 flex items-center justify-between gap-2 text-xs"><strong className="text-[#3A0519]">{topic.topic}</strong><span className="text-gray-500">{topic.accepted}/{topic.attempts} accepted · {topic.acceptanceRate}%</span></div><div className="h-2 overflow-hidden rounded-full bg-[#FCE5ED]"><div className="h-full rounded-full bg-[#A53860]" style={{width:`${topic.acceptanceRate}%`}}/></div></div>)}</div> : <p className="text-sm text-gray-500">Submit coding problems to build your topic-wise progress.</p>}
+          </div>
+        </div>
+        <Link to="/coding-practice" className="mt-5 inline-block text-sm font-bold text-[#670D2F] hover:underline">Continue DSA practice →</Link>
+      </section>
       <section className="mb-8 grid gap-5 lg:grid-cols-2">
         <div className="rounded-2xl border border-[#F1D5E0] bg-white p-5"><h2 className="text-lg font-extrabold text-[#3A0519]">Skill gaps to address</h2><p className="mt-1 text-xs text-gray-500">Derived from your resume analysis, mock interviews and coding history.</p>
           <div className="mt-5 space-y-4"><div><h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#A53860]">Resume keywords</h3>{data.gaps.missingKeywords.length ? <div className="flex flex-wrap gap-2">{data.gaps.missingKeywords.map((x)=><span key={x} className="rounded-full bg-[#FFF0F5] px-3 py-1.5 text-xs font-semibold text-[#670D2F]">{x}</span>)}</div> : <p className="text-sm text-gray-500">No missing keywords recorded in your latest analysis.</p>}</div>
