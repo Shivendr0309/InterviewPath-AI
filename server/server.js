@@ -31,6 +31,7 @@ import analyticsRoutes from "./routes/analyticsRoutes.js";
 import userAdminRoutes from "./routes/user.routes.js";
 import interviewCommunityRoutes from "./routes/interviewCommunity.routes.js";
 import applicationRoutes from "./routes/applicationRoutes.js";
+import placementIntelligenceRoutes from "./routes/placementIntelligenceRoutes.js";
 
 dotenv.config();
 
@@ -117,6 +118,11 @@ app.use(
 app.use(
   "/api/v1/applications",
   applicationRoutes
+);
+
+app.use(
+  "/api/v1/placement-intelligence",
+  placementIntelligenceRoutes
 );
 
 // ================= ADMIN ROUTES =================
