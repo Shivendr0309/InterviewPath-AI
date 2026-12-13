@@ -4,14 +4,15 @@
   "description": "",
   "type": "module",
   "main": "index.js",
- "scripts": {
-  "dev": "nodemon server.js",
-  "start": "node server.js",
-  "seed:problems": "node seed/seedProblems.js",
-  "seed:companies": "node seed/seedCompanies.js",
-  "seed": "npm run seed:problems && npm run seed:companies",
-  "seed:admin": "node seed/seedAdmin.js"
-},
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "seed:problems": "node seed/seedProblems.js",
+    "seed:companies": "node seed/seedCompanies.js",
+    "seed": "npm run seed:problems && npm run seed:companies",
+    "seed:admin": "node seed/seedAdmin.js",
+    "test": "node --test"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
