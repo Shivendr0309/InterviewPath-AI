@@ -32,6 +32,7 @@ import userAdminRoutes from "./routes/user.routes.js";
 import interviewCommunityRoutes from "./routes/interviewCommunity.routes.js";
 import applicationRoutes from "./routes/applicationRoutes.js";
 import placementIntelligenceRoutes from "./routes/placementIntelligenceRoutes.js";
+import companyPreparationRoutes from "./routes/companyPreparationRoutes.js";
 
 
 dns.setServers([
@@ -122,6 +123,11 @@ app.use(
 app.use(
   "/api/v1/placement-intelligence",
   placementIntelligenceRoutes
+);
+
+app.use(
+  "/api/v1/company-preparation",
+  companyPreparationRoutes
 );
 
 // ================= ADMIN ROUTES =================
