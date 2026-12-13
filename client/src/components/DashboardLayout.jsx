@@ -154,13 +154,8 @@ function DashboardLayout({
     },
     {
       to: "/coding-practice",
-      label: "Coding Practice",
+      label: "CodeLab",
       icon: <FaCode />,
-    },
-    {
-      to: "/coding-practice/history",
-      label: "Submission History",
-      icon: <FaHistory />,
     },
     {
   to: "/interview-experiences",
