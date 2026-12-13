@@ -24,6 +24,8 @@ function ProblemDetail() {
   const [error, setError] = useState("");
   const [language, setLanguage] = useState("C++");
   const [code, setCode] = useState(STARTER["C++"]);
+  const [codeByLanguage, setCodeByLanguage] = useState({ "C++": STARTER["C++"] });
+  const [customInput, setCustomInput] = useState("");
   const [activeTab, setActiveTab] = useState("description");
   const [showHints, setShowHints] = useState(false);
   const [result, setResult] = useState(null);
@@ -38,7 +40,10 @@ function ProblemDetail() {
       setError("");
       try {
         const data = await getProblemById(id);
-        if (active) setProblem(data);
+        if (active) {
+          setProblem(data);
+          setCustomInput(data.sampleTests?.[0]?.input || "");
+        }
       } catch (err) {
         if (active) setError(err.response?.data?.message || "Unable to load this problem.");
       } finally {
@@ -58,9 +63,14 @@ function ProblemDetail() {
 
   const changeLanguage = value => {
     setLanguage(value);
-    setCode(STARTER[value]);
+    setCode(codeByLanguage[value] || STARTER[value]);
     setResult(null);
     setRunError("");
+  };
+
+  const handleCodeChange = value => {
+    setCode(value);
+    setCodeByLanguage(current => ({ ...current, [language]: value }));
   };
 
   const execute = async mode => {
@@ -69,7 +79,7 @@ function ProblemDetail() {
     setRunError("");
     try {
       const response = mode === "run"
-        ? await runCode(id, { code, language })
+        ? await runCode(id, { code, language, customInput })
         : await submitCode(id, { code, language });
       setResult(response.data);
     } catch (err) {
@@ -93,9 +103,9 @@ function ProblemDetail() {
         <button onClick={() => setFullscreen(v => !v)} title={fullscreen ? "Exit full screen" : "Expand editor"} className="grid h-8 w-8 place-items-center rounded-lg border border-white/15 text-white/70 hover:bg-white/10"><FaExpand size={12} /></button>
       </div>
     </div>
-    <div className="min-h-[340px] flex-1 p-2 sm:p-3"><CodeEditor code={code} onChange={setCode} language={language} /></div>
+    <div className="min-h-[340px] flex-1 p-2 sm:p-3"><CodeEditor code={code} onChange={handleCodeChange} language={language} /></div>
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#26141D] px-4 py-3">
-      <span className="text-[11px] text-white/40">Use standard input / output · Save your solution before switching languages</span>
+      <span className="text-[11px] text-white/40">Standard input / output · Your code is kept when switching languages</span>
       <div className="flex gap-2">
         <button onClick={() => execute("run")} disabled={Boolean(busy)} className="inline-flex items-center gap-2 rounded-lg border border-[#EF88AD]/50 px-4 py-2 text-xs font-bold text-[#EF88AD] transition hover:bg-[#EF88AD]/10 disabled:opacity-50"><FaPlay /> {busy === "run" ? "Running…" : "Run code"}</button>
         <button onClick={() => execute("submit")} disabled={Boolean(busy)} className="inline-flex items-center gap-2 rounded-lg bg-[#A53860] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#8C2C50] disabled:opacity-50"><FaPaperPlane /> {busy === "submit" ? "Submitting…" : "Submit"}</button>
@@ -131,10 +141,15 @@ function ProblemDetail() {
           {editor}
           <section className="overflow-hidden rounded-2xl border border-[#F1D5E0] bg-white">
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><div className="flex items-center gap-2 text-sm font-bold text-[#3A0519]"><FaTerminal className="text-[#A53860]" /> Execution console</div><span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{busy ? "Processing" : result ? "Completed" : "Ready"}</span></div>
+            <div className="border-b border-slate-100 p-4">
+              <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Custom input (stdin)</label>
+              <textarea value={customInput} onChange={event => setCustomInput(event.target.value)} rows={3} placeholder="Enter input for your program..." className="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-xs leading-5 text-slate-700 outline-none transition focus:border-[#A53860] focus:bg-white focus:ring-2 focus:ring-[#A53860]/10" />
+              <p className="mt-1 text-[10px] text-slate-400">Run code uses this input only. Submit evaluates the problem's full test suite.</p>
+            </div>
             <div className="min-h-24 p-4">
               {busy && <div className="flex items-center gap-2 text-sm text-slate-500"><span className="h-2 w-2 animate-pulse rounded-full bg-[#A53860]" /> {busy === "run" ? "Running your code…" : "Evaluating submission…"}</div>}
               {!busy && runError && <div className="flex items-start gap-2 rounded-xl bg-rose-50 p-3 text-sm text-rose-700"><FaTimesCircle className="mt-0.5 shrink-0" />{runError}</div>}
-              {!busy && result && <div className="space-y-3"><div className={`flex flex-wrap items-center justify-between gap-2 rounded-xl p-3 ${resultPassed ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}><span className="flex items-center gap-2 text-sm font-bold">{resultPassed ? <FaCheckCircle /> : <FaTimesCircle />}{resultPassed ? "All test cases passed" : "Some test cases failed"}</span>{result.testResults && <span className="text-xs font-semibold">{result.testResults.passed}/{result.testResults.total} tests passed</span>}</div>{result.output && <div><p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Program output</p><pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-xl bg-[#1B1015] p-3 font-mono text-xs leading-5 text-pink-100">{result.output}</pre></div>}{result.executionTime != null && <p className="flex items-center gap-2 text-xs text-slate-500"><FaClock /> Execution time: {result.executionTime}</p>}</div>}
+              {!busy && result && <div className="space-y-3"><div className={`flex flex-wrap items-center justify-between gap-2 rounded-xl p-3 ${resultPassed ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}><span className="flex items-center gap-2 text-sm font-bold">{resultPassed ? <FaCheckCircle /> : <FaTimesCircle />}{result.verdict || (resultPassed ? "All test cases passed" : "Some test cases failed")}</span>{result.testResults && <span className="text-xs font-semibold">{result.testResults.passed}/{result.testResults.total} tests passed</span>}</div>{result.output && <div><p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Program output</p><pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-xl bg-[#1B1015] p-3 font-mono text-xs leading-5 text-pink-100">{result.output}</pre></div>}{result.executionTime != null && <p className="flex flex-wrap items-center gap-4 text-xs text-slate-500"><span className="flex items-center gap-2"><FaClock /> Execution time: {result.executionTime}s</span>{result.memory != null && <span>Memory: {result.memory} KB</span>}</p>}{(result.compileOutput || result.stderr) && <pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-xl bg-rose-50 p-3 font-mono text-xs text-rose-700">{result.compileOutput || result.stderr}</pre>}</div>}
               {!busy && !runError && !result && <p className="text-sm text-slate-400">Run your code to see output and test results here. Submit when you're ready for evaluation.</p>}
             </div>
           </section>
