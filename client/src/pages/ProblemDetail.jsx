@@ -1,741 +1,148 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
-
+import { Link, useParams } from "react-router-dom";
 import {
-  FaArrowLeft,
-  FaLightbulb,
-  FaPlay,
-  FaPaperPlane,
-  FaExpand,
-  FaCompress,
-  FaTimes,
+  FaArrowLeft, FaCheckCircle, FaChevronDown, FaChevronRight,
+  FaClock, FaCode, FaExpand, FaLightbulb, FaPlay, FaPaperPlane,
+  FaTerminal, FaTimesCircle
 } from "react-icons/fa";
-
 import DashboardLayout from "../components/DashboardLayout";
 import CodeEditor from "../components/CodeEditor";
+import { getProblemById, runCode, submitCode } from "../services/problemService";
 
-import {
-  getProblemById,
-  runCode,
-  submitCode,
-} from "../services/problemService";
-
-const LANGUAGES = [
-  "JavaScript",
-  "Python",
-  "C++",
-  "Java",
-];
-
+const LANGUAGES = ["C++", "Java", "Python", "JavaScript"];
 const STARTER = {
-  JavaScript:
-    "function solve() {\n  // your code here\n}\n",
-
-  Python:
-    "def solve():\n    # your code here\n    pass\n",
-
-  "C++":
-    "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // your code here\n    return 0;\n}\n",
-
-  Java:
-    "public class Main {\n    public static void main(String[] args) {\n        // your code here\n    }\n}\n",
-};
-
-const difficultyColor = {
-  Easy: "text-[#670D2F] bg-[#FCE5ED]",
-  Medium: "text-[#A53860] bg-[#FFF0F5]",
-  Hard: "text-[#3A0519] bg-[#EF88AD]",
+  "C++": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // Write your solution here\n    return 0;\n}\n",
+  Java: "public class Main {\n    public static void main(String[] args) {\n        // Write your solution here\n    }\n}\n",
+  Python: "def solve():\n    # Write your solution here\n    pass\n\nif __name__ == \"__main__\":\n    solve()\n",
+  JavaScript: "function solve() {\n  // Write your solution here\n}\n\nsolve();\n",
 };
 
 function ProblemDetail() {
   const { id } = useParams();
-
   const [problem, setProblem] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  const [language, setLanguage] =
-    useState("JavaScript");
-
-  const [code, setCode] =
-    useState(STARTER.JavaScript);
-
-  const [showHints, setShowHints] =
-    useState(false);
-
-  const [running, setRunning] =
-    useState(false);
-
-  const [submitting, setSubmitting] =
-    useState(false);
-
-  const [result, setResult] =
-    useState(null);
-
-  const [runError, setRunError] =
-    useState("");
-
-  const [isFullscreen, setIsFullscreen] =
-    useState(false);
-
-  // ================= FETCH PROBLEM =================
+  const [language, setLanguage] = useState("C++");
+  const [code, setCode] = useState(STARTER["C++"]);
+  const [activeTab, setActiveTab] = useState("description");
+  const [showHints, setShowHints] = useState(false);
+  const [result, setResult] = useState(null);
+  const [runError, setRunError] = useState("");
+  const [busy, setBusy] = useState("");
+  const [fullscreen, setFullscreen] = useState(false);
 
   useEffect(() => {
-    const fetchProblem = async () => {
+    let active = true;
+    (async () => {
       setLoading(true);
       setError("");
-
       try {
-        const data =
-          await getProblemById(id);
-
-        setProblem(data);
+        const data = await getProblemById(id);
+        if (active) setProblem(data);
       } catch (err) {
-        console.error(
-          "Failed to load problem:",
-          err
-        );
-
-        setError(
-          "Could not load this problem."
-        );
+        if (active) setError(err.response?.data?.message || "Unable to load this problem.");
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
-    };
-
-    fetchProblem();
+    })();
+    return () => { active = false; };
   }, [id]);
 
-  // ================= ESC FULLSCREEN =================
-
   useEffect(() => {
-    const handleEscape = (event) => {
-      if (
-        event.key === "Escape" &&
-        isFullscreen
-      ) {
-        setIsFullscreen(false);
-      }
+    const onKeyDown = event => {
+      if (event.key === "Escape") setFullscreen(false);
     };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
-    window.addEventListener(
-      "keydown",
-      handleEscape
-    );
-
-    return () => {
-      window.removeEventListener(
-        "keydown",
-        handleEscape
-      );
-    };
-  }, [isFullscreen]);
-
-  // ================= LANGUAGE CHANGE =================
-
-  const handleLanguageChange = (lang) => {
-    setLanguage(lang);
-    setCode(STARTER[lang]);
+  const changeLanguage = value => {
+    setLanguage(value);
+    setCode(STARTER[value]);
     setResult(null);
     setRunError("");
   };
 
-  // ================= RUN CODE =================
-
-  const handleRun = async () => {
-    setRunning(true);
-    setRunError("");
+  const execute = async mode => {
+    setBusy(mode);
     setResult(null);
-
+    setRunError("");
     try {
-      const res = await runCode(id, {
-        code,
-        language,
-      });
-
-      setResult(res.data);
+      const response = mode === "run"
+        ? await runCode(id, { code, language })
+        : await submitCode(id, { code, language });
+      setResult(response.data);
     } catch (err) {
-      console.error("Run failed:", err);
-
-      setRunError(
-        err.response?.data?.message ||
-          "Could not run code. Please try again."
-      );
+      setRunError(err.response?.data?.message || (mode === "run" ? "Code execution failed. Check your runner configuration and try again." : "Submission failed. Please try again."));
     } finally {
-      setRunning(false);
+      setBusy("");
     }
   };
 
-  // ================= SUBMIT CODE =================
-
-  const handleSubmit = async () => {
-    setSubmitting(true);
-    setRunError("");
-    setResult(null);
-
-    try {
-      const res = await submitCode(id, {
-        code,
-        language,
-      });
-
-      setResult(res.data);
-    } catch (err) {
-      console.error("Submit failed:", err);
-
-      setRunError(
-        err.response?.data?.message ||
-          "Could not submit code. Please try again."
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  // ================= LOADING =================
-
-  if (loading) {
-    return (
-      <DashboardLayout
-        active="coding"
-        title="Coding Practice"
-      >
-        <div className="bg-white rounded-2xl border border-[var(--secondary)] p-10 animate-pulse h-64" />
-      </DashboardLayout>
-    );
-  }
-
-  // ================= ERROR =================
-
-  if (error || !problem) {
-    return (
-      <DashboardLayout
-        active="coding"
-        title="Coding Practice"
-      >
-        <div className="bg-white rounded-2xl border border-red-200 p-10 text-center">
-
-          <p className="text-red-600 font-semibold">
-            {error || "Problem not found."}
-          </p>
-
-          <Link
-            to="/coding-practice"
-            className="text-[var(--primary)] font-semibold mt-3 inline-block"
-          >
-            ← Back to Coding Practice
-          </Link>
-
-        </div>
-      </DashboardLayout>
-    );
-  }
-
-  return (
-    <DashboardLayout
-      active="coding"
-      title="Coding Practice"
-    >
-
-      {/* BACK BUTTON */}
-
-      <Link
-        to="/coding-practice"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--primary)] mb-5"
-      >
-        <FaArrowLeft />
-        Back to Coding Practice
-      </Link>
-
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-        {/* ================= LEFT PROBLEM ================= */}
-
-        <div className="bg-white rounded-2xl border border-[var(--secondary)] p-6 shadow-sm space-y-5 max-h-[85vh] overflow-y-auto">
-
-          {/* TITLE */}
-
-          <div>
-
-            <div className="flex items-center gap-3 mb-2 flex-wrap">
-
-              <h1 className="text-xl font-bold text-[var(--text)]">
-                {problem.title}
-              </h1>
-
-              <span
-                className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
-                  difficultyColor[
-                    problem.difficulty
-                  ]
-                }`}
-              >
-                {problem.difficulty}
-              </span>
-
-            </div>
-
-
-            {/* TAGS */}
-
-            <div className="flex flex-wrap gap-2">
-
-              <span className="text-xs bg-[var(--background)] text-[var(--info)] px-2.5 py-1 rounded-full">
-                {problem.topic}
-              </span>
-
-              {(problem.companyTags || []).map(
-                (company, index) => (
-                  <span
-                    key={index}
-                    className="text-xs bg-[var(--background)] text-[var(--primary)] px-2.5 py-1 rounded-full"
-                  >
-                    {company}
-                  </span>
-                )
-              )}
-
-            </div>
-
-          </div>
-
-
-          {/* DESCRIPTION */}
-
-          <div>
-
-            <h2 className="font-semibold text-[var(--text)] mb-1">
-              Description
-            </h2>
-
-            <p className="text-gray-600 whitespace-pre-line">
-              {problem.description}
-            </p>
-
-          </div>
-
-
-          {/* EXAMPLES */}
-
-          {problem.examples?.length > 0 && (
-
-            <div>
-
-              <h2 className="font-semibold text-[var(--text)] mb-2">
-                Examples
-              </h2>
-
-              <div className="space-y-3">
-
-                {problem.examples.map(
-                  (example, index) => (
-
-                    <div
-                      key={index}
-                      className="bg-[var(--background)] rounded-xl p-4 text-sm font-mono"
-                    >
-
-                      <p>
-                        <span className="font-semibold">
-                          Input:
-                        </span>{" "}
-                        {example.input}
-                      </p>
-
-                      <p>
-                        <span className="font-semibold">
-                          Output:
-                        </span>{" "}
-                        {example.output}
-                      </p>
-
-                      {example.explanation && (
-                        <p className="mt-1 text-gray-600 font-sans">
-                          {example.explanation}
-                        </p>
-                      )}
-
-                    </div>
-
-                  )
-                )}
-
-              </div>
-
-            </div>
-
-          )}
-
-
-          {/* CONSTRAINTS */}
-
-          {problem.constraints?.length > 0 && (
-
-            <div>
-
-              <h2 className="font-semibold text-[var(--text)] mb-1">
-                Constraints
-              </h2>
-
-              <ul className="list-disc list-inside text-gray-600 text-sm space-y-1">
-
-                {problem.constraints.map(
-                  (constraint, index) => (
-                    <li key={index}>
-                      {constraint}
-                    </li>
-                  )
-                )}
-
-              </ul>
-
-            </div>
-
-          )}
-
-
-          {/* HINTS */}
-
-          {problem.hints?.length > 0 && (
-
-            <div>
-
-              <button
-                onClick={() =>
-                  setShowHints(!showHints)
-                }
-                className="flex items-center gap-2 text-sm font-semibold text-[var(--primary)]"
-              >
-                <FaLightbulb />
-
-                {showHints
-                  ? "Hide Hints"
-                  : "Show Hints"}
-
-              </button>
-
-
-              {showHints && (
-
-                <ul className="list-disc list-inside text-gray-600 text-sm space-y-1 mt-2">
-
-                  {problem.hints.map(
-                    (hint, index) => (
-                      <li key={index}>
-                        {hint}
-                      </li>
-                    )
-                  )}
-
-                </ul>
-
-              )}
-
-            </div>
-
-          )}
-
-        </div>
-
-
-        {/* ================= RIGHT EDITOR ================= */}
-
-        <div className="space-y-4">
-
-          {/* LANGUAGE SELECT */}
-
-          <div className="flex flex-wrap gap-2">
-
-            {LANGUAGES.map((lang) => (
-
-              <button
-                key={lang}
-                onClick={() =>
-                  handleLanguageChange(lang)
-                }
-                className={`px-4 py-2 rounded-xl text-sm font-semibold transition ${
-                  language === lang
-                    ? "bg-[var(--primary)] text-white"
-                    : "bg-white border border-[var(--secondary)] text-[var(--text)] hover:bg-[var(--background)]"
-                }`}
-              >
-                {lang}
-              </button>
-
-            ))}
-
-          </div>
-
-
-          {/* ================= CODE EDITOR ================= */}
-
-          <div className="bg-white rounded-2xl border border-[var(--secondary)] overflow-hidden">
-
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--secondary)]">
-
-              <h3 className="font-semibold text-[var(--text)]">
-                Code Editor
-              </h3>
-
-              <button
-                onClick={() =>
-                  setIsFullscreen(true)
-                }
-                className="w-10 h-10 flex items-center justify-center rounded-lg border border-[var(--secondary)] hover:bg-[var(--background)] transition"
-                title="Open Full Screen"
-              >
-                <FaExpand />
-              </button>
-
-            </div>
-
-            <div className="p-2">
-              <CodeEditor
-                code={code}
-                onChange={setCode}
-                language={language}
-              />
-            </div>
-
-          </div>
-
-
-          {/* ================= ACTION BUTTONS ================= */}
-
-          <div className="flex gap-3">
-
-            <button
-              onClick={handleRun}
-              disabled={
-                running || submitting
-              }
-              className="flex-1 flex items-center justify-center gap-2 bg-white border-2 border-[var(--primary)] text-[var(--primary)] font-semibold py-3 rounded-xl hover:bg-[var(--background)] transition disabled:opacity-50"
-            >
-              <FaPlay />
-
-              {running
-                ? "Running..."
-                : "Run Code"}
-
-            </button>
-
-
-            <button
-              onClick={handleSubmit}
-              disabled={
-                running || submitting
-              }
-              className="flex-1 flex items-center justify-center gap-2 bg-[var(--primary)] text-white font-semibold py-3 rounded-xl hover:bg-[var(--accent)] transition disabled:opacity-50"
-            >
-              <FaPaperPlane />
-
-              {submitting
-                ? "Submitting..."
-                : "Submit"}
-
-            </button>
-
-          </div>
-
-
-          {/* RUN ERROR */}
-
-          {runError && (
-
-            <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 text-sm">
-              {runError}
-            </div>
-
-          )}
-
-
-          {/* RESULT */}
-
-          {result && (
-
-            <div
-              className={`rounded-xl p-4 border ${
-                result.passed
-                  ? "bg-green-50 border-green-200"
-                  : "bg-yellow-50 border-yellow-200"
-              }`}
-            >
-
-              <p
-                className={`font-semibold ${
-                  result.passed
-                    ? "text-green-700"
-                    : "text-yellow-700"
-                }`}
-              >
-                {result.passed
-                  ? "✓ All test cases passed"
-                  : "Some test cases failed"}
-              </p>
-
-
-              {result.output && (
-
-                <pre className="text-xs font-mono mt-2 whitespace-pre-wrap text-gray-700">
-                  {result.output}
-                </pre>
-
-              )}
-
-
-              {result.testResults && (
-
-                <p className="text-sm text-gray-600 mt-2">
-
-                  {result.testResults.passed}/
-                  {result.testResults.total} test cases passed
-
-                </p>
-
-              )}
-
-            </div>
-
-          )}
-
-        </div>
-
+  if (loading) return <DashboardLayout title="Coding Workspace"><div className="grid gap-4 lg:grid-cols-2"><div className="h-[520px] animate-pulse rounded-2xl bg-white" /><div className="h-[520px] animate-pulse rounded-2xl bg-white" /></div></DashboardLayout>;
+  if (error || !problem) return <DashboardLayout title="Coding Workspace"><div className="rounded-2xl border border-rose-200 bg-white p-10 text-center"><p className="font-semibold text-rose-700">{error || "Problem not found."}</p><Link to="/coding-practice" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#670D2F]"><FaArrowLeft /> Back to problems</Link></div></DashboardLayout>;
+
+  const difficulty = problem.difficulty || "—";
+  const resultPassed = Boolean(result?.passed);
+
+  const editor = <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[#4B2635] bg-[#1B1015] shadow-xl">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#26141D] px-4 py-3">
+      <div className="flex items-center gap-2 text-sm font-semibold text-white"><FaCode className="text-[#EF88AD]" /> Solution.cpp <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-medium text-white/50">{language}</span></div>
+      <div className="flex items-center gap-2">
+        <select value={language} onChange={e => changeLanguage(e.target.value)} className="rounded-lg border border-white/15 bg-[#3A2430] px-3 py-2 text-xs font-semibold text-white outline-none focus:border-[#EF88AD]">{LANGUAGES.map(lang => <option key={lang}>{lang}</option>)}</select>
+        <button onClick={() => setFullscreen(v => !v)} title={fullscreen ? "Exit full screen" : "Expand editor"} className="grid h-8 w-8 place-items-center rounded-lg border border-white/15 text-white/70 hover:bg-white/10"><FaExpand size={12} /></button>
+      </div>
+    </div>
+    <div className="min-h-[340px] flex-1 p-2 sm:p-3"><CodeEditor code={code} onChange={setCode} language={language} /></div>
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#26141D] px-4 py-3">
+      <span className="text-[11px] text-white/40">Use standard input / output · Save your solution before switching languages</span>
+      <div className="flex gap-2">
+        <button onClick={() => execute("run")} disabled={Boolean(busy)} className="inline-flex items-center gap-2 rounded-lg border border-[#EF88AD]/50 px-4 py-2 text-xs font-bold text-[#EF88AD] transition hover:bg-[#EF88AD]/10 disabled:opacity-50"><FaPlay /> {busy === "run" ? "Running…" : "Run code"}</button>
+        <button onClick={() => execute("submit")} disabled={Boolean(busy)} className="inline-flex items-center gap-2 rounded-lg bg-[#A53860] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#8C2C50] disabled:opacity-50"><FaPaperPlane /> {busy === "submit" ? "Submitting…" : "Submit"}</button>
+      </div>
+    </div>
+  </div>;
+
+  return <DashboardLayout title="Coding Workspace" subtitle="Understand the challenge, implement your approach and validate your solution.">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link to="/coding-practice" className="inline-flex items-center gap-2 text-sm font-semibold text-[#670D2F] hover:text-[#A53860]"><FaArrowLeft /> Problem library</Link>
+        <Link to="/coding-practice/history" className="text-xs font-semibold text-slate-500 hover:text-[#A53860]">View submission history <FaChevronRight className="ml-1 inline" /></Link>
       </div>
 
-
-      {/* ================= FULLSCREEN EDITOR ================= */}
-
-      {isFullscreen && (
-
-        <div className="fixed inset-0 z-[9999] bg-white p-4 flex flex-col">
-
-          {/* FULLSCREEN HEADER */}
-
-          <div className="flex items-center justify-between border-b pb-3 mb-3">
-
-            <div className="flex items-center gap-3">
-
-              <h2 className="text-lg font-bold text-[var(--text)]">
-                Code Editor
-              </h2>
-
-              <span className="text-sm text-gray-500">
-                {problem.title}
-              </span>
-
-            </div>
-
-
-            <div className="flex items-center gap-2">
-
-              <select
-                value={language}
-                onChange={(e) =>
-                  handleLanguageChange(
-                    e.target.value
-                  )
-                }
-                className="border border-gray-200 rounded-lg px-3 py-2 outline-none"
-              >
-
-                {LANGUAGES.map((lang) => (
-
-                  <option
-                    key={lang}
-                    value={lang}
-                  >
-                    {lang}
-                  </option>
-
-                ))}
-
-              </select>
-
-
-              <button
-                onClick={() =>
-                  setIsFullscreen(false)
-                }
-                className="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 hover:bg-gray-100"
-                title="Exit Full Screen"
-              >
-                <FaCompress />
-              </button>
-
-            </div>
-
+      <div className="grid gap-4 xl:grid-cols-[minmax(300px,0.82fr)_minmax(0,1.18fr)]">
+        <section className="min-w-0 overflow-hidden rounded-2xl border border-[#F1D5E0] bg-white">
+          <div className="border-b border-[#F1D5E0] bg-[#FFF9FB] p-5 sm:p-6">
+            <div className="flex flex-wrap items-center gap-2"><span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${difficulty === "Easy" ? "bg-emerald-50 text-emerald-700" : difficulty === "Medium" ? "bg-amber-50 text-amber-700" : "bg-rose-50 text-rose-700"}`}>{difficulty}</span><span className="rounded-full bg-[#FCEAF0] px-2.5 py-1 text-[11px] font-semibold text-[#670D2F]">{problem.topic || "General"}</span></div>
+            <h1 className="mt-3 text-xl font-bold leading-snug tracking-tight text-[#3A0519] sm:text-2xl">{problem.title}</h1>
+            <div className="mt-3 flex flex-wrap gap-1.5">{(problem.companyTags || []).map((tag, i) => <span key={i} className="rounded-md border border-slate-200 px-2 py-1 text-[10px] font-medium text-slate-500">{tag}</span>)}</div>
           </div>
-
-
-          {/* EDITOR */}
-
-          <div className="flex-1 min-h-0">
-
-            <CodeEditor
-              code={code}
-              onChange={setCode}
-              language={language}
-            />
-
+          <div className="flex gap-1 overflow-x-auto border-b border-slate-100 px-3 pt-2">
+            {[["description", "Description"], ["examples", "Examples"], ["constraints", "Constraints"]].map(([key, label]) => <button key={key} onClick={() => setActiveTab(key)} className={`whitespace-nowrap border-b-2 px-3 py-2.5 text-xs font-bold transition ${activeTab === key ? "border-[#A53860] text-[#670D2F]" : "border-transparent text-slate-400 hover:text-slate-700"}`}>{label}</button>)}
           </div>
-
-
-          {/* FULLSCREEN ACTIONS */}
-
-          <div className="flex gap-3 pt-4">
-
-            <button
-              onClick={handleRun}
-              disabled={
-                running || submitting
-              }
-              className="flex-1 flex items-center justify-center gap-2 bg-white border-2 border-[var(--primary)] text-[var(--primary)] font-semibold py-3 rounded-xl disabled:opacity-50"
-            >
-              <FaPlay />
-
-              {running
-                ? "Running..."
-                : "Run Code"}
-
-            </button>
-
-
-            <button
-              onClick={handleSubmit}
-              disabled={
-                running || submitting
-              }
-              className="flex-1 flex items-center justify-center gap-2 bg-[var(--primary)] text-white font-semibold py-3 rounded-xl disabled:opacity-50"
-            >
-              <FaPaperPlane />
-
-              {submitting
-                ? "Submitting..."
-                : "Submit"}
-
-            </button>
-
+          <div className="max-h-[620px] min-h-[340px] overflow-y-auto p-5 sm:p-6">
+            {activeTab === "description" && <div className="space-y-5"><div><h2 className="mb-2 text-sm font-bold text-[#3A0519]">Problem statement</h2><p className="whitespace-pre-wrap text-sm leading-7 text-slate-600">{problem.description || "No description provided."}</p></div>{problem.hints?.length > 0 && <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4"><button onClick={() => setShowHints(v => !v)} className="flex w-full items-center justify-between text-sm font-bold text-amber-800"><span className="flex items-center gap-2"><FaLightbulb /> Need a hint?</span><FaChevronDown className={`transition ${showHints ? "rotate-180" : ""}`} /></button>{showHints && <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-amber-900">{problem.hints.map((hint, i) => <li key={i}>{hint}</li>)}</ol>}</div>}</div>}
+            {activeTab === "examples" && <div className="space-y-4">{problem.examples?.length ? problem.examples.map((example, i) => <div key={i} className="overflow-hidden rounded-xl border border-slate-200"><div className="border-b border-slate-100 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-500">Example {i + 1}</div><div className="space-y-3 p-4 text-sm"><div><p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Input</p><pre className="whitespace-pre-wrap rounded-lg bg-slate-50 p-3 font-mono text-xs text-slate-700">{example.input}</pre></div><div><p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Output</p><pre className="whitespace-pre-wrap rounded-lg bg-slate-50 p-3 font-mono text-xs text-slate-700">{example.output}</pre></div>{example.explanation && <p className="text-xs leading-5 text-slate-500">{example.explanation}</p>}</div></div>) : <p className="text-sm text-slate-500">No examples provided.</p>}</div>}
+            {activeTab === "constraints" && <div><h2 className="mb-3 text-sm font-bold text-[#3A0519]">Input constraints</h2>{problem.constraints?.length ? <ul className="space-y-2">{problem.constraints.map((item, i) => <li key={i} className="flex gap-2 text-sm leading-6 text-slate-600"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#A53860]" />{item}</li>)}</ul> : <p className="text-sm text-slate-500">No constraints provided.</p>}</div>}
           </div>
+        </section>
 
-
-          {/* FULLSCREEN RESULT */}
-
-          {runError && (
-
-            <div className="mt-3 bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-sm">
-              {runError}
+        <section className="flex min-w-0 flex-col gap-4">
+          {editor}
+          <section className="overflow-hidden rounded-2xl border border-[#F1D5E0] bg-white">
+            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><div className="flex items-center gap-2 text-sm font-bold text-[#3A0519]"><FaTerminal className="text-[#A53860]" /> Execution console</div><span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{busy ? "Processing" : result ? "Completed" : "Ready"}</span></div>
+            <div className="min-h-24 p-4">
+              {busy && <div className="flex items-center gap-2 text-sm text-slate-500"><span className="h-2 w-2 animate-pulse rounded-full bg-[#A53860]" /> {busy === "run" ? "Running your code…" : "Evaluating submission…"}</div>}
+              {!busy && runError && <div className="flex items-start gap-2 rounded-xl bg-rose-50 p-3 text-sm text-rose-700"><FaTimesCircle className="mt-0.5 shrink-0" />{runError}</div>}
+              {!busy && result && <div className="space-y-3"><div className={`flex flex-wrap items-center justify-between gap-2 rounded-xl p-3 ${resultPassed ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}><span className="flex items-center gap-2 text-sm font-bold">{resultPassed ? <FaCheckCircle /> : <FaTimesCircle />}{resultPassed ? "All test cases passed" : "Some test cases failed"}</span>{result.testResults && <span className="text-xs font-semibold">{result.testResults.passed}/{result.testResults.total} tests passed</span>}</div>{result.output && <div><p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Program output</p><pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-xl bg-[#1B1015] p-3 font-mono text-xs leading-5 text-pink-100">{result.output}</pre></div>}{result.executionTime != null && <p className="flex items-center gap-2 text-xs text-slate-500"><FaClock /> Execution time: {result.executionTime}</p>}</div>}
+              {!busy && !runError && !result && <p className="text-sm text-slate-400">Run your code to see output and test results here. Submit when you're ready for evaluation.</p>}
             </div>
-
-          )}
-
-        </div>
-
-      )}
-
-    </DashboardLayout>
-  );
+          </section>
+        </section>
+      </div>
+    </div>
+    {fullscreen && <div className="fixed inset-0 z-[100] flex flex-col bg-[#1B1015] p-3 sm:p-5"><div className="mb-3 flex items-center justify-between"><div className="text-sm font-bold text-white">{problem.title} <span className="ml-2 text-xs font-normal text-white/50">· {language}</span></div><button onClick={() => setFullscreen(false)} className="rounded-lg border border-white/20 px-3 py-2 text-xs font-semibold text-white hover:bg-white/10">Exit full screen</button></div><div className="flex min-h-0 flex-1">{editor}</div></div>}
+  </DashboardLayout>;
 }
 
 export default ProblemDetail;
