@@ -5,62 +5,61 @@ const LANGUAGE_IDS = {
   Java: 62,
 };
 
-const getConfig = () => {
-  const url = process.env.JUDGE0_API_URL;
-  const key = process.env.JUDGE0_API_KEY;
-  const host = process.env.JUDGE0_API_HOST;
-  return { url, key, host };
-};
+const getConfig = () => ({
+  url: process.env.JUDGE0_API_URL,
+  key: process.env.JUDGE0_API_KEY,
+  host: process.env.JUDGE0_API_HOST,
+});
 
-export const isJudge0Configured = () => {
-  const { url } = getConfig();
-  return Boolean(url);
-};
+export const isJudge0Configured = () => Boolean(getConfig().url);
 
 export const executeCode = async ({ code, language, stdin = "" }) => {
   const { url, key, host } = getConfig();
 
   if (!url) {
-    throw new Error(
-      "Code execution is not configured. Set JUDGE0_API_URL (and JUDGE0_API_KEY/JUDGE0_API_HOST if using RapidAPI) in server/.env."
-    );
+    throw new Error("Code execution is not configured. Set JUDGE0_API_URL and the required Judge0 credentials in server/.env.");
   }
 
   const languageId = LANGUAGE_IDS[language];
-  if (!languageId) {
-    throw new Error(`Unsupported language: ${language}`);
-  }
+  if (!languageId) throw new Error(`Unsupported language: ${language}`);
+  if (typeof code !== "string" || !code.trim()) throw new Error("Source code cannot be empty.");
+  if (code.length > 50000) throw new Error("Source code exceeds the 50 KB limit.");
+  if (typeof stdin !== "string" || stdin.length > 20000) throw new Error("Custom input exceeds the 20 KB limit.");
 
   const headers = { "Content-Type": "application/json" };
   if (key) headers["X-RapidAPI-Key"] = key;
   if (host) headers["X-RapidAPI-Host"] = host;
 
-  const submitRes = await fetch(
-    `${url}/submissions?base64_encoded=false&wait=true`,
-    {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 25000);
+
+  try {
+    const submitRes = await fetch(`${url.replace(/\/$/, "")}/submissions?base64_encoded=false&wait=true`, {
       method: "POST",
       headers,
-      body: JSON.stringify({
-        source_code: code,
-        language_id: languageId,
-        stdin,
-      }),
+      signal: controller.signal,
+      body: JSON.stringify({ source_code: code, language_id: languageId, stdin }),
+    });
+
+    if (!submitRes.ok) {
+      const responseText = await submitRes.text();
+      throw new Error(`Judge0 request failed (${submitRes.status}): ${responseText.slice(0, 500)}`);
     }
-  );
 
-  if (!submitRes.ok) {
-    const text = await submitRes.text();
-    throw new Error(`Judge0 request failed (${submitRes.status}): ${text}`);
+    const result = await submitRes.json();
+    return {
+      stdout: result.stdout || "",
+      stderr: result.stderr || "",
+      compileOutput: result.compile_output || "",
+      status: result.status?.description || "Unknown",
+      statusId: result.status?.id ?? null,
+      time: result.time ?? null,
+      memory: result.memory ?? null,
+    };
+  } catch (error) {
+    if (error.name === "AbortError") throw new Error("Code execution timed out while waiting for Judge0.");
+    throw error;
+  } finally {
+    clearTimeout(timeout);
   }
-
-  const result = await submitRes.json();
-
-  return {
-    stdout: result.stdout || "",
-    stderr: result.stderr || "",
-    compileOutput: result.compile_output || "",
-    status: result.status?.description || "Unknown",
-    time: result.time,
-    memory: result.memory,
-  };
 };
