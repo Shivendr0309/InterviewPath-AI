@@ -4,8 +4,7 @@ import { FaArrowLeft, FaCheckCircle, FaRegCircle, FaSpinner, FaCalendarAlt, FaBr
 import DashboardLayout from "../components/DashboardLayout";
 import api from "../api/axios";
 
-const categories = ["All", "DSA", "DBMS", "OS", "OOP", "System Design", "Behavioral", "Resume", "Interview Process"];
-const statusLabel = { pending: "To do", in_progress: "In progress", completed: "Completed" };
+const categories = ["All", "DSA", "DBMS", "OS", "OOP", "System Design", "Behavioral", "Resume", "Interview Process", "Role Skills", "Interview Questions"];
 
 export default function CompanyPreparation() {
   const { id } = useParams();
