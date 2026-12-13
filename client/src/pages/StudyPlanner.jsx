@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   FaArrowLeft, FaBookOpen, FaCalendarAlt, FaClock, FaLayerGroup,
   FaTasks, FaRobot, FaCheckCircle, FaHistory,
@@ -10,10 +10,12 @@ const completionKey = (day, taskIndex) => `${day}:${taskIndex}`;
 
 function StudyPlanner() {
   const navigate = useNavigate();
-  const [topic, setTopic] = useState("");
-  const [days, setDays] = useState("");
-  const [hoursPerDay, setHoursPerDay] = useState("");
-  const [skillLevel, setSkillLevel] = useState("Beginner");
+  const location = useLocation();
+  const skillGapPlan = location.state?.skillGapPlan;
+  const [topic, setTopic] = useState(skillGapPlan?.topic || "");
+  const [days, setDays] = useState(skillGapPlan?.days ? String(skillGapPlan.days) : "");
+  const [hoursPerDay, setHoursPerDay] = useState(skillGapPlan?.hoursPerDay ? String(skillGapPlan.hoursPerDay) : "");
+  const [skillLevel, setSkillLevel] = useState(skillGapPlan?.skillLevel || "Beginner");
   const [activePlan, setActivePlan] = useState(null);
   const [savedPlans, setSavedPlans] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -147,6 +149,8 @@ function StudyPlanner() {
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900"><span className="text-[#670D2F]">AI</span> Study Planner</h1>
           <p className="text-gray-600 text-base md:text-lg mt-4 max-w-2xl mx-auto">Build a realistic learning roadmap, track daily tasks and see your progress.</p>
         </div>
+
+        {skillGapPlan && <div className="mb-6 rounded-2xl border border-[#EBC7D6] bg-[#FFF7FA] p-5"><p className="font-bold text-[#670D2F]">Your skill-gap learning path is ready to plan</p><p className="mt-1 text-sm text-gray-600">We prefilled the topics and a suggested schedule from your selected role gaps. Adjust the duration and daily hours before generating.</p><div className="mt-3 flex flex-wrap gap-2">{(skillGapPlan.skills || []).map((skill) => <span key={skill} className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#670D2F]">{skill}</span>)}</div></div>}
 
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start">
           <section className="bg-white rounded-3xl border border-[#FCE5ED] shadow-sm p-6 md:p-9">
