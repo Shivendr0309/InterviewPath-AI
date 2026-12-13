@@ -13,6 +13,7 @@ test("builds company, role, resume-gap and experience tasks", () => {
   assert.ok(tasks.some((task) => task.title.includes("Docker")));
   assert.ok(tasks.some((task) => task.title.includes("community interview insight")));
   assert.ok(tasks.some((task) => task.category === "Behavioral"));
+  assert.ok(tasks.some((task) => task.category === "Interview Questions" && task.title.includes("Explain Arrays")));
   assert.ok(tasks.length <= 60);
 });
 
