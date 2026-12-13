@@ -8,7 +8,7 @@ const loadMonaco = () => {
   if (monacoLoaderPromise) return monacoLoaderPromise;
 
   monacoLoaderPromise = new Promise((resolve, reject) => {
-    const src = `https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/${MONACO_VERSION}/min/vs/loader.min.js`;
+    const src = `https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/${MONACO_VERSION}/min/vs/loader.js`;
     let script = document.querySelector(`script[data-monaco-loader="${MONACO_VERSION}"]`);
     const onReady = () => {
       if (!window.require) return reject(new Error("Monaco loader did not initialize."));
@@ -50,9 +50,12 @@ function CodeEditor({ code, onChange, language, height = "100%" }) {
   const hostRef = useRef(null);
   const editorRef = useRef(null);
   const onChangeRef = useRef(onChange);
+  const codeRef = useRef(code);
+  const languageRef = useRef(language);
   const [editorError, setEditorError] = useState("");
 
   useEffect(() => { onChangeRef.current = onChange; }, [onChange]);
+  useEffect(() => { codeRef.current = code; languageRef.current = language; }, [code, language]);
 
   useEffect(() => {
     let disposed = false;
