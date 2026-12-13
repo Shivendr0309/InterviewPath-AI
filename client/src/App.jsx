@@ -26,6 +26,7 @@ import RoleExplorer from "./pages/RoleExplorer";
 import InterviewExperience from "./pages/InterviewExperience";
 import ApplicationTracker from "./pages/ApplicationTracker";
 import PlacementReadiness from "./pages/PlacementReadiness";
+import PreparationHistory from "./pages/PreparationHistory";
 
 // ================= PROTECTED ROUTE =================
 
@@ -142,6 +143,8 @@ function App() {
           </ProtectedRoute>
         }
       />
+
+      <Route path="/preparation-history" element={<ProtectedRoute><PreparationHistory /></ProtectedRoute>} />
 
       {/* ================= APPLICATION TRACKER ================= */}
 
