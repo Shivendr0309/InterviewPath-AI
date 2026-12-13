@@ -238,7 +238,7 @@ function Dashboard() {
       icon: <FaFileAlt />,
     },
     {
-      name: "Coding Practice",
+      name: "CodeLab",
       path: "/coding-practice",
       icon: <FaCode />,
     },
@@ -422,7 +422,7 @@ function Dashboard() {
                 <QuickTool to="/resume-analyzer" icon={<FaFileAlt />} title="Resume Analyzer" description="Check ATS score and get improvements" />
                 <QuickTool to="/mock-interview" icon={<FaMicrophone />} title="AI Mock Interview" description="Practice with AI and get feedback" />
                 <QuickTool to="/study-planner" icon={<FaCalendarAlt />} title="Study Planner" description="Create a personalized roadmap" />
-                <QuickTool to="/coding-practice" icon={<FaCode />} title="Coding Practice" description="Solve curated interview questions" />
+                <QuickTool to="/coding-practice" icon={<FaCode />} title="CodeLab" description="Run programs in multiple languages" />
               </div>
             </div>
           </section>
