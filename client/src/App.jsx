@@ -26,6 +26,7 @@ import RoleExplorer from "./pages/RoleExplorer";
 import InterviewExperience from "./pages/InterviewExperience";
 import ApplicationTracker from "./pages/ApplicationTracker";
 import PlacementReadiness from "./pages/PlacementReadiness";
+import PlacementAnalytics from "./pages/PlacementAnalytics";
 import PreparationHistory from "./pages/PreparationHistory";
 import CompanyPreparation from "./pages/CompanyPreparation";
 import SkillGapAnalyzer from "./pages/SkillGapAnalyzer";
