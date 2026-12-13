@@ -64,7 +64,7 @@ test("executeCode rejects unsupported languages before making a request", async 
   process.env.JUDGE0_API_URL = "https://judge0.example";
   global.fetch = async () => { throw new Error("fetch should not be called"); };
   await assert.rejects(
-    executeCode({ code: "print(1)", language: "Ruby" }),
+    executeCode({ code: "print(1)", language: "Fortran" }),
     /Unsupported language/
   );
 });
