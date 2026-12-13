@@ -18,9 +18,7 @@ import StudyPlanner from "./pages/StudyPlanner";
 import CompanyExplorer from "./pages/CompanyExplorer";
 import CompanyDetails from "./pages/CompanyDetails";
 
-import CodingPractice from "./pages/CodingPractice";
-import ProblemDetail from "./pages/ProblemDetail";
-import SubmissionHistory from "./pages/SubmissionHistory";
+import CodeLab from "./pages/CodeLab";
 
 import RoleExplorer from "./pages/RoleExplorer";
 import InterviewExperience from "./pages/InterviewExperience";
@@ -184,34 +182,10 @@ function App() {
 
       <Route path="/companies/:id/prepare" element={<ProtectedRoute><CompanyPreparation /></ProtectedRoute>} />
 
-      {/* ================= CODING PRACTICE ================= */}
-
-      <Route
-        path="/coding-practice"
-        element={
-          <ProtectedRoute>
-            <CodingPractice />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/coding-practice/history"
-        element={
-          <ProtectedRoute>
-            <SubmissionHistory />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/coding-practice/:id"
-        element={
-          <ProtectedRoute>
-            <ProblemDetail />
-          </ProtectedRoute>
-        }
-      />
+      {/* ================= CODELAB ================= */}
+      <Route path="/coding-practice" element={<ProtectedRoute><CodeLab /></ProtectedRoute>} />
+      <Route path="/coding-practice/history" element={<Navigate to="/coding-practice" replace />} />
+      <Route path="/coding-practice/:id" element={<Navigate to="/coding-practice" replace />} />
 
       {/* ================= ROLE EXPLORER ================= */}
 
