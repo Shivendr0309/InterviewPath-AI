@@ -21,6 +21,8 @@ function StudyPlanner() {
   const [loading, setLoading] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [updatingTask, setUpdatingTask] = useState("");
+  const [adapting, setAdapting] = useState(false);
+  const [adaptationMessage, setAdaptationMessage] = useState("");
   const [message, setMessage] = useState("");
 
   const loadSavedPlans = useCallback(async () => {
@@ -86,6 +88,22 @@ function StudyPlanner() {
       setMessage(error.response?.data?.message || "Failed to generate study plan.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const adaptPlan = async () => {
+    if (!activePlan?.planId || adapting) return;
+    try {
+      setAdapting(true);
+      setAdaptationMessage("");
+      const response = await api.post(`/study-planner/${activePlan.planId}/adapt`);
+      setActivePlan((current) => ({ ...current, plan: response.data.plan || current.plan, adaptiveState: response.data.adaptiveState }));
+      setSavedPlans((current) => current.map((item) => item._id === activePlan.planId ? { ...item, plan: response.data.plan || item.plan, adaptiveState: response.data.adaptiveState } : item));
+      setAdaptationMessage(response.data.summary || "Your study plan has been reviewed.");
+    } catch (error) {
+      setAdaptationMessage(error.response?.data?.message || "Could not adapt this study plan. Please try again.");
+    } finally {
+      setAdapting(false);
     }
   };
 
@@ -245,7 +263,7 @@ function StudyPlanner() {
                   <p className="text-xs text-gray-500">{completedCount} of {totalTasks} tasks complete</p>
                 </div>
               </div>
-              <div className="h-2.5 bg-[#FCE5ED] rounded-full mt-5 overflow-hidden">
+              {adaptationMessage && <p role="status" className="mt-4 rounded-xl border border-[#EBC7D6] bg-[#FFF7FA] px-4 py-3 text-sm text-[#670D2F]">{adaptationMessage}</p>}\n              <div className="h-2.5 bg-[#FCE5ED] rounded-full mt-5 overflow-hidden">
                 <div className="h-full bg-[#A53860] rounded-full transition-all" style={{ width: `${progress}%` }} />
               </div>
               {progress === 100 && <p className="text-sm text-green-700 font-semibold mt-3 flex items-center gap-2"><FaCheckCircle /> You completed this study plan. Great work!</p>}
