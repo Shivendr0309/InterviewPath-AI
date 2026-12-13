@@ -28,6 +28,7 @@ import ApplicationTracker from "./pages/ApplicationTracker";
 import PlacementReadiness from "./pages/PlacementReadiness";
 import PreparationHistory from "./pages/PreparationHistory";
 import CompanyPreparation from "./pages/CompanyPreparation";
+import SkillGapAnalyzer from "./pages/SkillGapAnalyzer";
 
 // ================= PROTECTED ROUTE =================
 
@@ -146,6 +147,7 @@ function App() {
       />
 
       <Route path="/preparation-history" element={<ProtectedRoute><PreparationHistory /></ProtectedRoute>} />
+      <Route path="/skill-gap" element={<ProtectedRoute><SkillGapAnalyzer /></ProtectedRoute>} />
 
       {/* ================= APPLICATION TRACKER ================= */}
 
