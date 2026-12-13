@@ -418,6 +418,7 @@ function Dashboard() {
               <div className="grid gap-2.5 sm:grid-cols-2">
                 <QuickTool to="/applications" icon={<FaBriefcase />} title="Application Tracker" description="Track companies, deadlines and interview stages" />
                 <QuickTool to="/placement-readiness" icon={<FaBullseye />} title="Placement Readiness" description="Measure preparation and identify skill gaps" />
+                <QuickTool to="/skill-gap" icon={<FaBullseye />} title="Skill Gap Analyzer" description="Compare skills against your target job role" />
                 <QuickTool to="/resume-analyzer" icon={<FaFileAlt />} title="Resume Analyzer" description="Check ATS score and get improvements" />
                 <QuickTool to="/mock-interview" icon={<FaMicrophone />} title="AI Mock Interview" description="Practice with AI and get feedback" />
                 <QuickTool to="/study-planner" icon={<FaCalendarAlt />} title="Study Planner" description="Create a personalized roadmap" />
