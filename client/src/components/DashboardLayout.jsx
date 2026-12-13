@@ -113,6 +113,11 @@ function DashboardLayout({
       icon: <FaChartLine />,
     },
     {
+      to: "/placement-recommendations",
+      label: "Smart Role Matches",
+      icon: <FaBriefcase />,
+    },
+    {
       to: "/skill-gap",
       label: "Skill Gap Analyzer",
       icon: <FaBullseye />,
