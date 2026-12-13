@@ -35,6 +35,7 @@ import placementIntelligenceRoutes from "./routes/placementIntelligenceRoutes.js
 import companyPreparationRoutes from "./routes/companyPreparationRoutes.js";
 import skillGapRoutes from "./routes/skillGapRoutes.js";
 import placementRecommendationRoutes from "./routes/placementRecommendationRoutes.js";
+import compilerRoutes from "./routes/compilerRoutes.js";
 
 
 dns.setServers([
@@ -111,6 +112,8 @@ app.use(
   "/api/v1/submissions",
   submissionRoutes
 );
+
+app.use("/api/v1/compiler", compilerRoutes);
 
 app.use(
   "/api/v1/profile",
