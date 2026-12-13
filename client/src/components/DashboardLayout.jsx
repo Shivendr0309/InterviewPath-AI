@@ -24,7 +24,6 @@ import {
   FaChevronRight,
   FaBullseye,
   FaChartLine,
-  FaBullseye,
 } from "react-icons/fa";
 
 import { useState } from "react";
