@@ -34,6 +34,7 @@ import applicationRoutes from "./routes/applicationRoutes.js";
 import placementIntelligenceRoutes from "./routes/placementIntelligenceRoutes.js";
 import companyPreparationRoutes from "./routes/companyPreparationRoutes.js";
 import skillGapRoutes from "./routes/skillGapRoutes.js";
+import placementRecommendationRoutes from "./routes/placementRecommendationRoutes.js";
 
 
 dns.setServers([
