@@ -23,6 +23,7 @@ import {
   FaChevronLeft,
   FaChevronRight,
   FaBullseye,
+  FaChartLine,
 } from "react-icons/fa";
 
 import { useState } from "react";
@@ -105,6 +106,11 @@ function DashboardLayout({
       to: "/placement-readiness",
       label: "Placement Readiness",
       icon: <FaBullseye />,
+    },
+    {
+      to: "/preparation-history",
+      label: "Preparation History",
+      icon: <FaChartLine />,
     },
     {
       to: "/profile",
