@@ -55,11 +55,21 @@ export const createCompanyPreparation = async (req, res) => {
     ]);
     const resumeGaps = [...new Set([...(resume?.missingKeywords || []), ...(resume?.skills?.missing || [])])];
     const tasks = buildCompanyPreparationTasks(company, normalizedRole, resumeGaps, experiences);
-    const plan = await CompanyPreparation.findOneAndUpdate(
-      { userId, companyId: company._id, role: normalizedRole },
-      { $setOnInsert: { userId, companyId: company._id, role: normalizedRole, tasks, sourceExperienceIds: experiences.map((item) => item._id) }, $set: { targetDate: targetDate || null, applicationId: linkedApplication?._id || null } },
-      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true },
-    );
+    let plan = await CompanyPreparation.findOne({ userId, companyId: company._id, role: normalizedRole });
+    if (plan) {
+      const existingTitles = new Set(plan.tasks.map((task) => task.title.toLowerCase()));
+      tasks.filter((task) => !existingTitles.has(task.title.toLowerCase())).forEach((task) => plan.tasks.push(task));
+      plan.targetDate = targetDate || null;
+      plan.applicationId = linkedApplication?._id || null;
+      plan.sourceExperienceIds = experiences.map((item) => item._id);
+      await plan.save();
+    } else {
+      plan = await CompanyPreparation.create({
+        userId, companyId: company._id, role: normalizedRole, targetDate: targetDate || null,
+        applicationId: linkedApplication?._id || null, tasks,
+        sourceExperienceIds: experiences.map((item) => item._id),
+      });
+    }
     return res.status(201).json({ success: true, message: "Company preparation plan is ready.", data: { ...plan.toObject(), id: String(plan._id), tasks: plan.tasks.map((task) => ({ ...task.toObject(), id: String(task._id) })) } });
   } catch (error) {
     if (error.code === 11000) return res.status(409).json({ success: false, message: "A plan for this company and role already exists. Refresh to continue it." });
