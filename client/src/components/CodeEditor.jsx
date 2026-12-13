@@ -40,10 +40,21 @@ const loadMonaco = () => {
 };
 
 const LANGUAGE_IDS = {
+  C: "c",
   "C++": "cpp",
+  "C#": "csharp",
   Java: "java",
   Python: "python",
   JavaScript: "javascript",
+  Go: "go",
+  Rust: "rust",
+  PHP: "php",
+  Ruby: "ruby",
+  Kotlin: "kotlin",
+  TypeScript: "typescript",
+  Swift: "swift",
+  Bash: "shell",
+  SQL: "sql",
 };
 
 function CodeEditor({ code, onChange, language, height = "100%" }) {
