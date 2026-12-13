@@ -140,7 +140,7 @@ export const getPlacementIntelligence = async (req, res) => {
         missions: persistedMissions,
         history: history.reverse().map(({ dayKey: date, score, components }) => ({ date, score, components })),
         upcoming,
-        companyPreparation: { plans: companyPreparations.map((plan) => ({ id: String(plan._id), company: plan.companyId?.name || "Company", role: plan.role, targetDate: plan.targetDate, totalTasks: (plan.tasks || []).length, completedTasks: (plan.tasks || []).filter((task) => task.status === "completed").length, pendingTasks: (plan.tasks || []).filter((task) => task.status !== "completed").length })), totalPlans: companyPreparations.length, completedTasks: companyPreparations.reduce((sum, plan) => sum + (plan.tasks || []).filter((task) => task.status === "completed").length, 0), totalTasks: companyPreparations.reduce((sum, plan) => sum + (plan.tasks || []).length, 0) },
+        companyPreparation: { plans: companyPreparations.map((plan) => ({ id: String(plan._id), companyId: plan.companyId?._id ? String(plan.companyId._id) : null, company: plan.companyId?.name || "Company", role: plan.role, targetDate: plan.targetDate, totalTasks: (plan.tasks || []).length, completedTasks: (plan.tasks || []).filter((task) => task.status === "completed").length, pendingTasks: (plan.tasks || []).filter((task) => task.status !== "completed").length })), totalPlans: companyPreparations.length, completedTasks: companyPreparations.reduce((sum, plan) => sum + (plan.tasks || []).filter((task) => task.status === "completed").length, 0), totalTasks: companyPreparations.reduce((sum, plan) => sum + (plan.tasks || []).length, 0) },
         generatedAt: new Date().toISOString(),
       },
     });
