@@ -229,7 +229,7 @@ export const getPreparationHistory = async (req, res) => {
         interviews: interviews.map((item) => ({
           id: String(item._id), role: item.role, company: item.company,
           type: item.interviewType, difficulty: item.difficulty,
-          score: item.overallScore, technical: item.technicalScore,
+          score: Math.max(0, Math.min(100, Number(item.overallScore || 0) * 10)), technical: item.technicalScore,
           problemSolving: item.problemSolvingScore, communication: item.communicationScore,
           strengths: item.strengths || [], weakAreas: item.weakAreas || [],
           recommendations: item.recommendations || [], createdAt: item.createdAt,
