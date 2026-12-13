@@ -34,7 +34,7 @@ function CompanyDetails() {
 
   return (
     <DashboardLayout title={company.name} subtitle="Company profile, interview structure and preparation resources.">
-      <Link to="/companies" className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-[#670D2F] transition hover:text-[#A53860]"><FaArrowLeft /> All companies</Link>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><Link to="/companies" className="inline-flex items-center gap-2 text-sm font-semibold text-[#670D2F] transition hover:text-[#A53860]"><FaArrowLeft /> All companies</Link><Link to={`/companies/${id}/prepare`} className="inline-flex items-center gap-2 rounded-xl bg-[#670D2F] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#A53860]">Build my preparation plan <FaBriefcase /></Link></div>
 
       <section className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#3A0519] via-[#670D2F] to-[#A53860] p-6 text-white sm:p-8">
         <div className="absolute -right-10 -top-16 h-64 w-64 rounded-full border-[30px] border-white/5" />
