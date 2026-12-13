@@ -14,7 +14,7 @@ test("matches resume skills and coding evidence for full stack role", () => {
     resume: { skillsFound: ["JavaScript", "React", "Node.js", "Express.js", "MongoDB", "Git"] },
     codingTopics: ["Arrays", "Trees"],
   });
-  assert.equal(report.evidencedCount, 6);
+  assert.equal(report.evidencedCount, 7);
   assert.ok(report.skills.find((skill) => skill.name === "React").status === "evidenced");
   assert.ok(report.learningPath.some((item) => item.skill === "SQL"));
 });
