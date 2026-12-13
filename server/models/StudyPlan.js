@@ -26,6 +26,12 @@ const studyPlanSchema = new mongoose.Schema(
       ],
       default: [],
     },
+    adaptiveState: {
+      lastAdaptedAt: { type: Date, default: null },
+      movedTaskKeys: { type: [String], default: [] },
+      addedWeakTopics: { type: [String], default: [] },
+      summary: { type: String, default: "" },
+    },
     completedTasks: {
       type: [{ key: { type: String, required: true } }],
       default: [],
