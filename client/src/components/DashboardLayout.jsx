@@ -24,6 +24,7 @@ import {
   FaChevronRight,
   FaBullseye,
   FaChartLine,
+  FaBullseye,
 } from "react-icons/fa";
 
 import { useState } from "react";
@@ -111,6 +112,11 @@ function DashboardLayout({
       to: "/preparation-history",
       label: "Preparation History",
       icon: <FaChartLine />,
+    },
+    {
+      to: "/skill-gap",
+      label: "Skill Gap Analyzer",
+      icon: <FaBullseye />,
     },
     {
       to: "/profile",
