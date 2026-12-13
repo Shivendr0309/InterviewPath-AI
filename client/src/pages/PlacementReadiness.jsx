@@ -50,7 +50,7 @@ function PlacementReadiness() {
   };
 
   return <DashboardLayout title="Placement Readiness" subtitle="A data-backed view of your preparation, skill gaps and next best actions.">
-    <div className="mb-6 flex items-center justify-between gap-3"><Link to="/dashboard" className="text-sm font-semibold text-[#670D2F] hover:underline">← Dashboard</Link><button onClick={load} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-[#EBC7D6] px-4 py-2.5 text-sm font-semibold text-[#670D2F] disabled:opacity-50"><FaRedo /> Refresh insights</button></div>
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><div className="flex flex-wrap gap-4"><Link to="/dashboard" className="text-sm font-semibold text-[#670D2F] hover:underline">← Dashboard</Link><Link to="/preparation-history" className="text-sm font-semibold text-[#670D2F] hover:underline">View preparation history →</Link></div><button onClick={load} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-[#EBC7D6] px-4 py-2.5 text-sm font-semibold text-[#670D2F] disabled:opacity-50"><FaRedo /> Refresh insights</button></div>
     {error && <div role="alert" className="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}<button onClick={load} className="ml-3 font-bold underline">Retry</button></div>}
     {loading ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{[1,2,3,4].map((x)=><div key={x} className="h-40 animate-pulse rounded-2xl bg-white border border-[#F1D5E0]"/>)}</div> : data && <>
       <section className="mb-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
