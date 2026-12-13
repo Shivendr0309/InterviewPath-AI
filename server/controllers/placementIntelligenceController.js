@@ -202,3 +202,42 @@ export const askPlacementAssistant = async (req, res) => {
     return res.status(500).json({ success: false, message: "The placement assistant is temporarily unavailable." });
   }
 };
+
+
+export const getPreparationHistory = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const [resumes, interviews] = await Promise.all([
+      ResumeAnalysis.find({ userId })
+        .select("fileName atsScore scoreBreakdown skillsFound missingKeywords strengths improvements createdAt jobMatch")
+        .sort({ createdAt: -1 }).limit(30).lean(),
+      InterviewSession.find({ userId })
+        .select("role company interviewType difficulty overallScore technicalScore problemSolvingScore communicationScore strengths weakAreas recommendations createdAt")
+        .sort({ createdAt: -1 }).limit(30).lean(),
+    ]);
+
+    return res.json({
+      success: true,
+      data: {
+        resumes: resumes.map((item) => ({
+          id: String(item._id), title: item.fileName, score: item.atsScore,
+          breakdown: item.scoreBreakdown, skills: item.skillsFound || [],
+          gaps: item.missingKeywords || [], strengths: item.strengths || [],
+          improvements: item.improvements || [], jobMatch: item.jobMatch || null,
+          createdAt: item.createdAt,
+        })),
+        interviews: interviews.map((item) => ({
+          id: String(item._id), role: item.role, company: item.company,
+          type: item.interviewType, difficulty: item.difficulty,
+          score: item.overallScore, technical: item.technicalScore,
+          problemSolving: item.problemSolvingScore, communication: item.communicationScore,
+          strengths: item.strengths || [], weakAreas: item.weakAreas || [],
+          recommendations: item.recommendations || [], createdAt: item.createdAt,
+        })),
+      },
+    });
+  } catch (error) {
+    console.error("Preparation history error:", error);
+    return res.status(500).json({ success: false, message: "Unable to load preparation history." });
+  }
+};
