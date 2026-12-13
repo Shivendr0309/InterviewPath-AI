@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  FaCode, FaPlay, FaStop, FaTrash, FaExpand, FaCompress,
+  FaCode, FaPlay, FaTrash, FaExpand, FaCompress,
   FaTerminal, FaHistory, FaClock, FaMemory, FaCheckCircle,
   FaExclamationTriangle, FaCopy, FaDownload, FaRedo,
 } from "react-icons/fa";
