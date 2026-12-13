@@ -175,7 +175,7 @@ export const adaptStudyPlan = async (req, res) => {
 
     const now = new Date();
     const elapsedDays = Math.max(1, Math.floor((now - studyPlan.createdAt) / 86400000) + 1);
-    const nextDay = Math.min(studyPlan.days, elapsedDays + 1);
+    const nextDay = elapsedDays < studyPlan.days ? elapsedDays + 1 : null;
     const completed = new Set(studyPlan.completedTasks.map((item) => item.key));
     const movedKeys = new Set(studyPlan.adaptiveState?.movedTaskKeys || []);
     const addedWeakTopics = new Set(studyPlan.adaptiveState?.addedWeakTopics || []);
