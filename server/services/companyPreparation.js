@@ -21,8 +21,21 @@ export function buildCompanyPreparationTasks(company, role, resumeGaps = [], exp
   roleSkills.forEach((skill) => tasks.push({
     title: `Prepare role skill: ${skill}`,
     description: `Review core concepts and prepare one practical example demonstrating ${skill} for a ${role} interview.`,
-    category: "OOP", priority: "High", source: "general",
+    category: "Role Skills", priority: "High", source: "general",
   }));
+
+
+  const questionTemplates = [
+    (topic) => `Explain ${topic} with a practical example.`,
+    (topic) => `What are the common trade-offs, edge cases, and performance considerations in ${topic}?`,
+  ];
+  for (const category of ["DSA", "DBMS", "OS", "OOP", "System Design"]) {
+    unique(topics[category] || []).slice(0, 5).forEach((topic, index) => tasks.push({
+      title: `Interview question: ${questionTemplates[index % questionTemplates.length](topic)}`,
+      description: `Prepare a structured answer for the ${role} interview at ${company.name}; include a concise explanation, example, and follow-up considerations.`,
+      category: "Interview Questions", priority: category === "DSA" ? "High" : "Medium", source: "company",
+    }));
+  }
 
   (company.interviewRounds || []).forEach((round) => tasks.push({
     title: `Prepare for ${round.name || "interview round"}`,
