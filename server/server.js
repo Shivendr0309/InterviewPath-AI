@@ -33,6 +33,7 @@ import interviewCommunityRoutes from "./routes/interviewCommunity.routes.js";
 import applicationRoutes from "./routes/applicationRoutes.js";
 import placementIntelligenceRoutes from "./routes/placementIntelligenceRoutes.js";
 import companyPreparationRoutes from "./routes/companyPreparationRoutes.js";
+import skillGapRoutes from "./routes/skillGapRoutes.js";
 
 
 dns.setServers([
@@ -128,6 +129,11 @@ app.use(
 app.use(
   "/api/v1/company-preparation",
   companyPreparationRoutes
+);
+
+app.use(
+  "/api/v1/skill-gap",
+  skillGapRoutes
 );
 
 // ================= ADMIN ROUTES =================
