@@ -4,6 +4,7 @@ dotenv.config();
 import { GoogleGenAI } from "@google/genai";
 import mongoose from "mongoose";
 import StudyPlan from "../models/StudyPlan.js";
+import Submission from "../models/Submission.js";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -159,5 +160,91 @@ export const updateStudyTask = async (req, res) => {
   } catch (error) {
     console.error("Update study task error:", error);
     return res.status(500).json({ success: false, message: "Unable to update task progress." });
+  }
+};
+
+
+export const adaptStudyPlan = async (req, res) => {
+  try {
+    const { planId } = req.params;
+    if (!mongoose.isValidObjectId(planId)) {
+      return res.status(400).json({ success: false, message: "Invalid study plan." });
+    }
+    const studyPlan = await StudyPlan.findOne({ _id: planId, userId: req.user.id });
+    if (!studyPlan) return res.status(404).json({ success: false, message: "Study plan not found." });
+
+    const now = new Date();
+    const elapsedDays = Math.max(1, Math.floor((now - studyPlan.createdAt) / 86400000) + 1);
+    const nextDay = Math.min(studyPlan.days, elapsedDays + 1);
+    const completed = new Set(studyPlan.completedTasks.map((item) => item.key));
+    const movedKeys = new Set(studyPlan.adaptiveState?.movedTaskKeys || []);
+    const addedWeakTopics = new Set(studyPlan.adaptiveState?.addedWeakTopics || []);
+    const backlog = [];
+
+    studyPlan.plan.forEach((dayPlan) => {
+      if (dayPlan.day >= elapsedDays) return;
+      dayPlan.tasks.forEach((task, index) => {
+        const key = `${dayPlan.day}:${index}`;
+        if (!completed.has(key) && !movedKeys.has(key)) backlog.push({ key, task });
+      });
+    });
+
+    const recentSubmissions = await Submission.find({ userId: req.user.id })
+      .populate("problemId", "topic")
+      .sort({ createdAt: -1 }).limit(200).lean();
+    const topicStats = {};
+    recentSubmissions.forEach((item) => {
+      const topic = item.problemId?.topic;
+      if (!topic) return;
+      topicStats[topic] ||= { attempts: 0, accepted: 0 };
+      topicStats[topic].attempts += 1;
+      if (item.passed) topicStats[topic].accepted += 1;
+    });
+    const weakTopics = Object.entries(topicStats)
+      .filter(([, stats]) => stats.attempts >= 2 && stats.accepted / stats.attempts < 0.5)
+      .sort((a, b) => a[1].accepted / a[1].attempts - b[1].accepted / b[1].attempts)
+      .map(([topic]) => topic)
+      .filter((topic) => !addedWeakTopics.has(topic))
+      .slice(0, 3);
+
+    const target = studyPlan.plan.find((item) => item.day === nextDay);
+    let appended = 0;
+    if (target) {
+      backlog.slice(0, 4).forEach(({ key, task }) => {
+        target.tasks.push(`Catch-up: ${task}`);
+        movedKeys.add(key);
+        appended += 1;
+      });
+      weakTopics.forEach((topic) => {
+        target.tasks.push(`Targeted practice for your recent coding gap: ${topic}`);
+        addedWeakTopics.add(topic);
+      });
+    }
+
+    const missedDays = new Set(backlog.map(({ key }) => Number(key.split(":")[0]))).size;
+    const summary = target
+      ? `Adapted Day ${nextDay}: moved ${appended} unfinished task(s) forward from ${missedDays} missed day(s) and added ${weakTopics.length} coding focus topic(s).`
+      : "This plan has reached its final day. Complete or review the remaining tasks before creating a new plan.";
+    studyPlan.adaptiveState = {
+      lastAdaptedAt: now,
+      movedTaskKeys: [...movedKeys],
+      addedWeakTopics: [...addedWeakTopics],
+      summary,
+    };
+    await studyPlan.save();
+
+    return res.json({
+      success: true,
+      summary,
+      adaptedDay: target?.day || null,
+      movedTasks: appended,
+      missedDays,
+      weakTopics,
+      plan: studyPlan.plan,
+      adaptiveState: studyPlan.adaptiveState,
+    });
+  } catch (error) {
+    console.error("Adapt study plan error:", error);
+    return res.status(500).json({ success: false, message: "Unable to adapt this study plan right now." });
   }
 };
