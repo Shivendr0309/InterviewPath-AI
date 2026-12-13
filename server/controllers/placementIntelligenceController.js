@@ -96,7 +96,7 @@ export const getPlacementIntelligence = async (req, res) => {
       PlacementMission.findOneAndUpdate(
         { userId, dayKey, missionId: mission.id },
         { $setOnInsert: { missionId: mission.id, title: mission.title, detail: mission.detail, action: mission.action, href: mission.href, priority: mission.priority, userId, dayKey, status: "pending" } },
-        { upsert: true, new: true, setDefaultsOnInsert: true }
+        { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
       )
     ));
     const todayMissions = await PlacementMission.find({ userId, dayKey }).sort({ createdAt: 1 }).lean();
@@ -115,7 +115,7 @@ export const getPlacementIntelligence = async (req, res) => {
         components: { resume: resumeScore, coding: codingScore, interviews: interviewScore, consistency: studyScore },
         activity: { acceptedSubmissions: accepted, totalSubmissions: submissions.length, interviewSessions: interviews.length, completedTasks, totalTasks },
       } },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
     );
     const history = await ReadinessSnapshot.find({ userId })
       .sort({ dayKey: -1 }).limit(30).lean();
@@ -161,7 +161,7 @@ export const updatePlacementMission = async (req, res) => {
     const mission = await PlacementMission.findOneAndUpdate(
       { userId: req.user.id, missionId, dayKey: getIndiaDayKey() },
       { $set: { status, completedAt: status === "completed" ? new Date() : null } },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!mission) return res.status(404).json({ success: false, message: "Today's mission was not found. Refresh your readiness page." });
     return res.json({ success: true, mission: { id: mission.missionId, status: mission.status, completedAt: mission.completedAt } });
