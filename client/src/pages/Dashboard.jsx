@@ -34,6 +34,8 @@ import {
 
 function Dashboard() {
   const [dashboardData, setDashboardData] = useState(null);
+  const [placementData, setPlacementData] = useState(null);
+  const [placementLoading, setPlacementLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -68,6 +70,22 @@ function Dashboard() {
 
     fetchDashboardData();
   }, [navigate]);
+
+  useEffect(() => {
+    let active = true;
+    const fetchPlacementData = async () => {
+      try {
+        const response = await api.get("/placement-intelligence");
+        if (active) setPlacementData(response.data.data);
+      } catch (error) {
+        console.error("Placement overview fetch error:", error);
+      } finally {
+        if (active) setPlacementLoading(false);
+      }
+    };
+    fetchPlacementData();
+    return () => { active = false; };
+  }, []);
 
   // =====================================================
   // FETCH CURRENT USER
@@ -178,6 +196,21 @@ function Dashboard() {
       name: "Dashboard",
       path: "/dashboard",
       icon: <FaHome />,
+    },
+    {
+      name: "Placement Readiness",
+      path: "/placement-readiness",
+      icon: <FaBullseye />,
+    },
+    {
+      name: "Applications",
+      path: "/applications",
+      icon: <FaBriefcase />,
+    },
+    {
+      name: "Preparation History",
+      path: "/preparation-history",
+      icon: <FaHistory />,
     },
     {
       name: "Profile",
@@ -338,6 +371,36 @@ function Dashboard() {
             <MetricCard icon={<FaCalendarAlt />} label="Study roadmap" value={loading ? "—" : studyPlanExists ? "Active" : "Not set"} detail={studyPlanExists ? `${studyPlanDays} days · ${studyPlanHours} hrs/day` : "Plan your preparation"} to="/study-planner" />
             <MetricCard icon={<FaCode />} label="Latest interview" value={latestInterviewScore !== null ? `${latestInterviewScore}/10` : "—"} detail={latestInterviewRole || "No completed session"} to="/history" />
           </section>
+
+          <section className="grid gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(300px,0.9fr)]">
+            <div className="rounded-[20px] border border-[#F1D5E0] bg-white p-5 shadow-[0_4px_18px_rgba(58,5,25,0.035)] sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#A53860]">Placement command center</p><h2 className="mt-1 text-lg font-extrabold text-[#3A0519]">Your placement readiness</h2><p className="mt-1 text-xs text-gray-500">A live view of your resume, coding, interviews and study consistency.</p></div>
+                <Link to="/placement-readiness" className="text-xs font-bold text-[#670D2F] hover:underline">View full report <FaArrowRight className="ml-1 inline text-[10px]"/></Link>
+              </div>
+              {placementLoading ? <div className="mt-5 h-24 animate-pulse rounded-xl bg-[#FFF7FA]"/> : placementData ? <div className="mt-5 flex flex-wrap items-center gap-5">
+                <div className="flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-full border-[7px] border-[#FCE5ED] text-center" style={{borderTopColor:"#A53860",borderRightColor:placementData.score >= 50 ? "#A53860" : "#FCE5ED"}}><strong className="text-2xl font-black text-[#670D2F]">{placementData.score}</strong><span className="text-[9px] text-gray-500">/ 100</span></div>
+                <div className="min-w-[180px] flex-1">
+                  <div className="mb-3 flex items-center gap-2"><span className="rounded-full bg-[#FFF0F5] px-2.5 py-1 text-[10px] font-bold text-[#670D2F]">{placementData.level}</span><span className="text-[10px] text-gray-400">Updated {placementData.generatedAt ? new Date(placementData.generatedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) : "recently"}</span></div>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {Object.entries(placementData.components || {}).map(([key, item]) => <div key={key} className="rounded-xl bg-[#FFF7FA] p-2.5"><p className="truncate text-[10px] capitalize text-gray-500">{key}</p><strong className="text-lg text-[#3A0519]">{item.score}<span className="text-[10px] font-medium text-gray-400">/100</span></strong></div>)}
+                  </div>
+                </div>
+              </div> : <div className="mt-5 rounded-xl bg-[#FFF7FA] p-4 text-xs text-gray-600">Your placement overview is temporarily unavailable. <Link to="/placement-readiness" className="font-bold text-[#670D2F] underline">Open readiness report</Link>.</div>}
+            </div>
+            <div className="rounded-[20px] border border-[#F1D5E0] bg-white p-5 shadow-[0_4px_18px_rgba(58,5,25,0.035)]">
+              <div className="flex items-center justify-between gap-2"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#A53860]">Company preparation</p><h2 className="mt-1 text-base font-extrabold text-[#3A0519]">Target company plans</h2></div><FaBriefcase className="text-[#A53860]"/></div>
+              {placementLoading ? <div className="mt-4 h-20 animate-pulse rounded-xl bg-[#FFF7FA]"/> : placementData?.companyPreparation?.plans?.length ? <div className="mt-4 space-y-3">
+                {placementData.companyPreparation.plans.slice(0,3).map((plan) => <Link key={plan.id} to={plan.id ? `/companies` : "/companies"} className="block rounded-xl border border-[#F7E8EE] p-3 transition hover:bg-[#FFF7FA]"><div className="flex items-center justify-between gap-2"><strong className="truncate text-xs text-[#3A0519]">{plan.company}</strong><span className="shrink-0 text-[10px] font-bold text-[#670D2F]">{plan.completedTasks}/{plan.totalTasks}</span></div><p className="mt-1 text-[10px] text-gray-500">{plan.role || "Role not specified"} · {plan.pendingTasks} tasks remaining</p><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#FCE5ED]"><div className="h-full rounded-full bg-[#A53860]" style={{width:`${plan.totalTasks ? plan.completedTasks / plan.totalTasks * 100 : 0}%`}}/></div></Link>)}
+                <p className="text-[10px] text-gray-500">{placementData.companyPreparation.totalPlans} plan(s) · {placementData.companyPreparation.completedTasks}/{placementData.companyPreparation.totalTasks} tasks completed</p>
+              </div> : <div className="mt-4 rounded-xl bg-[#FFF7FA] p-4"><p className="text-xs text-gray-600">No company-specific plan yet.</p><Link to="/companies" className="mt-2 inline-block text-xs font-bold text-[#670D2F] hover:underline">Explore companies →</Link></div>}
+            </div>
+          </section>
+
+          {placementData?.missions?.length > 0 && <section className="rounded-[20px] border border-[#F1D5E0] bg-white p-5 shadow-[0_4px_18px_rgba(58,5,25,0.035)] sm:p-6">
+            <div className="mb-4 flex items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#A53860]">Keep momentum</p><h2 className="mt-1 text-lg font-extrabold text-[#3A0519]">Today's placement missions</h2></div><Link to="/placement-readiness" className="text-xs font-bold text-[#670D2F] hover:underline">Manage missions →</Link></div>
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{placementData.missions.slice(0,3).map((mission) => <div key={mission.id} className="rounded-xl bg-[#FFF7FA] p-4"><div className="flex items-center justify-between gap-2"><span className="text-[10px] font-bold uppercase tracking-wide text-[#A53860]">{mission.priority} priority</span>{mission.status === "completed" && <span className="text-[10px] font-bold text-emerald-700">Completed</span>}</div><h3 className="mt-2 text-sm font-extrabold text-[#3A0519]">{mission.title}</h3><p className="mt-1 min-h-10 text-xs leading-5 text-gray-500">{mission.detail}</p><Link to={mission.href || "/placement-readiness"} className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-[#670D2F] hover:underline">{mission.action || "Open mission"} <FaArrowRight className="text-[10px]"/></Link></div>)}</div>
+          </section>}
 
           <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
             <div className="rounded-[20px] border border-[#F1D5E0] bg-white p-5 shadow-[0_4px_18px_rgba(58,5,25,0.035)] sm:p-6">
