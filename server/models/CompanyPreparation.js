@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 const taskSchema = new mongoose.Schema({
   title: { type: String, required: true, trim: true, maxlength: 180 },
   description: { type: String, default: "", maxlength: 1000 },
-  category: { type: String, enum: ["DSA", "DBMS", "OS", "OOP", "System Design", "Behavioral", "Resume", "Interview Process"], required: true },
+  category: { type: String, enum: ["DSA", "DBMS", "OS", "OOP", "System Design", "Behavioral", "Resume", "Interview Process", "Role Skills", "Interview Questions"], required: true },
   priority: { type: String, enum: ["High", "Medium", "Low"], default: "Medium" },
   status: { type: String, enum: ["pending", "in_progress", "completed"], default: "pending" },
   source: { type: String, enum: ["company", "resume_gap", "interview_experience", "general"], default: "company" },
