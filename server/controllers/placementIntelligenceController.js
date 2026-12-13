@@ -314,7 +314,7 @@ export const getPlacementAnalytics = async (req, res) => {
     const weekly = [0, 1, 2, 3].map((week) => {
       const days = dailyActivity.slice(week * 7, week * 7 + 7);
       return {
-        label: week === 0 ? "Last 7 days" : week === 1 ? "8–14 days ago" : week === 2 ? "15–21 days ago" : "22–28 days ago",
+        label: week === 0 ? "22–28 days ago" : week === 1 ? "15–21 days ago" : week === 2 ? "8–14 days ago" : "Last 7 days",
         submissions: days.reduce((sum, day) => sum + day.submissions, 0),
         accepted: days.reduce((sum, day) => sum + day.accepted, 0),
         interviews: days.reduce((sum, day) => sum + day.interviews, 0),
