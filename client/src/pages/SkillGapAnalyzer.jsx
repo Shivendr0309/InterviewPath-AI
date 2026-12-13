@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FaArrowRight, FaCheckCircle, FaExclamationCircle, FaGraduationCap, FaRedo, FaSearch } from "react-icons/fa";
 import DashboardLayout from "../components/DashboardLayout";
 import api from "../api/axios";
@@ -12,6 +12,7 @@ const statusMeta = {
 };
 
 function SkillGapAnalyzer() {
+  const navigate = useNavigate();
   const [roles, setRoles] = useState(roleFallback);
   const [targetRole, setTargetRole] = useState("Full Stack Developer");
   const [report, setReport] = useState(null);
