@@ -27,6 +27,7 @@ import InterviewExperience from "./pages/InterviewExperience";
 import ApplicationTracker from "./pages/ApplicationTracker";
 import PlacementReadiness from "./pages/PlacementReadiness";
 import PreparationHistory from "./pages/PreparationHistory";
+import CompanyPreparation from "./pages/CompanyPreparation";
 
 // ================= PROTECTED ROUTE =================
 
@@ -176,6 +177,8 @@ function App() {
           </ProtectedRoute>
         }
       />
+
+      <Route path="/companies/:id/prepare" element={<ProtectedRoute><CompanyPreparation /></ProtectedRoute>} />
 
       {/* ================= CODING PRACTICE ================= */}
 
