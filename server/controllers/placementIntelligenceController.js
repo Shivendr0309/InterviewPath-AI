@@ -248,3 +248,109 @@ export const getPreparationHistory = async (req, res) => {
     return res.status(500).json({ success: false, message: "Unable to load preparation history." });
   }
 };
+
+
+export const getPlacementAnalytics = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const now = new Date();
+    const start = new Date(now);
+    start.setDate(start.getDate() - 29);
+    start.setHours(0, 0, 0, 0);
+    const [submissions, interviews, plans, snapshots] = await Promise.all([
+      Submission.find({ userId, createdAt: { $gte: start } })
+        .populate("problemId", "topic").sort({ createdAt: 1 }).lean(),
+      InterviewSession.find({ userId, createdAt: { $gte: start } })
+        .select("overallScore createdAt role").sort({ createdAt: 1 }).lean(),
+      StudyPlan.find({ userId }).select("plan completedTasks updatedAt").lean(),
+      ReadinessSnapshot.find({ userId }).sort({ dayKey: -1 }).limit(30).lean(),
+    ]);
+
+    const daily = {};
+    for (let offset = 29; offset >= 0; offset -= 1) {
+      const date = new Date(now);
+      date.setDate(now.getDate() - offset);
+      const key = getIndiaDayKey(date);
+      daily[key] = { date: key, submissions: 0, accepted: 0, interviews: 0 };
+    }
+    submissions.forEach((item) => {
+      const key = getIndiaDayKey(new Date(item.createdAt));
+      if (!daily[key]) return;
+      daily[key].submissions += 1;
+      if (item.passed) daily[key].accepted += 1;
+    });
+    interviews.forEach((item) => {
+      const key = getIndiaDayKey(new Date(item.createdAt));
+      if (daily[key]) daily[key].interviews += 1;
+    });
+
+    const dailyActivity = Object.values(daily);
+    const activeKeys = dailyActivity.filter((day) => day.submissions || day.interviews).map((day) => day.date);
+    let streak = 0;
+    for (let offset = 0; offset < 30; offset += 1) {
+      const date = new Date(now);
+      date.setDate(now.getDate() - offset);
+      const key = getIndiaDayKey(date);
+      if (activeKeys.includes(key)) streak += 1;
+      else if (offset === 0) continue;
+      else break;
+    }
+
+    const totalSubmissions = submissions.length;
+    const acceptedSubmissions = submissions.filter((item) => item.passed).length;
+    const totalTasks = plans.reduce((sum, plan) => sum + (plan.plan || []).reduce((n, day) => n + (day.tasks || []).length, 0), 0);
+    const completedTasks = plans.reduce((sum, plan) => sum + (plan.completedTasks || []).length, 0);
+    const topicMap = {};
+    submissions.forEach((item) => {
+      const topic = item.problemId?.topic || "Uncategorized";
+      topicMap[topic] ||= { topic, attempts: 0, accepted: 0 };
+      topicMap[topic].attempts += 1;
+      if (item.passed) topicMap[topic].accepted += 1;
+    });
+    const topicPerformance = Object.values(topicMap)
+      .map((item) => ({ ...item, acceptanceRate: Math.round(item.accepted / item.attempts * 100) }))
+      .sort((a, b) => b.attempts - a.attempts);
+
+    const weekly = [0, 1, 2, 3].map((week) => {
+      const days = dailyActivity.slice(week * 7, week * 7 + 7);
+      return {
+        label: week === 0 ? "Last 7 days" : week === 1 ? "8–14 days ago" : week === 2 ? "15–21 days ago" : "22–28 days ago",
+        submissions: days.reduce((sum, day) => sum + day.submissions, 0),
+        accepted: days.reduce((sum, day) => sum + day.accepted, 0),
+        interviews: days.reduce((sum, day) => sum + day.interviews, 0),
+        activeDays: days.filter((day) => day.submissions || day.interviews).length,
+      };
+    }).reverse();
+
+    const latestSnapshot = snapshots[0] || null;
+    const previousSnapshot = snapshots[1] || null;
+    return res.json({
+      success: true,
+      data: {
+        periodDays: 30,
+        summary: {
+          submissions: totalSubmissions,
+          acceptedSubmissions,
+          acceptanceRate: totalSubmissions ? Math.round(acceptedSubmissions / totalSubmissions * 100) : 0,
+          interviews: interviews.length,
+          averageInterviewScore: interviews.length ? Math.round(interviews.reduce((sum, item) => sum + (Number(item.overallScore) || 0), 0) / interviews.length * 10) / 10 : 0,
+          completedTasks,
+          totalTasks,
+          studyCompletionRate: totalTasks ? Math.round(completedTasks / totalTasks * 100) : 0,
+          activeDays: activeKeys.length,
+          currentStreak: streak,
+          readinessScore: latestSnapshot?.score ?? null,
+          readinessChange: latestSnapshot && previousSnapshot ? latestSnapshot.score - previousSnapshot.score : null,
+        },
+        dailyActivity,
+        weekly,
+        topicPerformance,
+        readinessTrend: snapshots.slice().reverse().map((item) => ({ date: item.dayKey, score: item.score, components: item.components })),
+        generatedAt: now.toISOString(),
+      },
+    });
+  } catch (error) {
+    console.error("Placement analytics error:", error);
+    return res.status(500).json({ success: false, message: "Unable to load placement analytics right now." });
+  }
+};
