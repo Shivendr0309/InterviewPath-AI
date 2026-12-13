@@ -49,6 +49,20 @@ function DashboardLayout({
   // Keep the navigation sidebar visible only on the main dashboard.
   const showSidebar = location.pathname === "/dashboard";
 
+  // ================= NAVIGATION ACTIONS =================
+
+  const handleBack = () => {
+    // React Router stores the in-app history index in the browser history state.
+    // If CodeLab was opened directly (or in a fresh tab), fall back to Dashboard.
+    const historyIndex = window.history.state?.idx;
+
+    if (typeof historyIndex === "number" && historyIndex > 0) {
+      navigate(-1);
+    } else {
+      navigate("/dashboard", { replace: true });
+    }
+  };
+
   // ================= LOGOUT =================
 
   const handleLogout = () => {
@@ -444,9 +458,7 @@ function DashboardLayout({
               location.pathname !== "/dashboard" && (
 
                 <button
-                  onClick={() =>
-                    navigate(-1)
-                  }
+                  onClick={handleBack}
                   className="w-10 h-10 rounded-lg border border-[var(--secondary)] flex items-center justify-center hover:bg-[var(--background)] text-[var(--primary)] transition"
                   title="Go Back"
                 >
