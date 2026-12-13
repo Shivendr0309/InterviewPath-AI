@@ -5,12 +5,14 @@ import {
   updatePlacementMission,
   askPlacementAssistant,
   getPreparationHistory,
+  getPlacementAnalytics,
 } from "../controllers/placementIntelligenceController.js";
 
 const router = express.Router();
 router.use(authMiddleware);
 router.get("/", getPlacementIntelligence);
 router.get("/history", getPreparationHistory);
+router.get("/analytics", getPlacementAnalytics);
 router.patch("/missions/:missionId", updatePlacementMission);
 router.post("/assistant", askPlacementAssistant);
 
