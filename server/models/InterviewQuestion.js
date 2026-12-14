@@ -2,6 +2,12 @@ import mongoose from "mongoose";
 
 const interviewQuestionSchema = new mongoose.Schema(
   {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
     role: {
       type: String,
       required: true,
