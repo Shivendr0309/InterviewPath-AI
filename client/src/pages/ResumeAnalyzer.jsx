@@ -331,6 +331,23 @@ function AnalysisResults({ analysis, score, scoreColor, onExport, onReset, statu
                 <CompactTagSection title="Matched keywords" items={analysis.jobMatch.matchedKeywords} tone="green" />
                 <CompactTagSection title="Missing keywords" items={analysis.jobMatch.missingKeywords} tone="red" />
               </div>
+              {analysis.jobMatch.requirementBreakdown?.length > 0 && (
+                <div className="mt-3">
+                  <h4 className="mb-2 text-xs font-bold text-[#3A0519]">Requirement-by-requirement evidence</h4>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {analysis.jobMatch.requirementBreakdown.map((item, index) => (
+                      <article key={item.requirement + index} className="rounded-lg border border-[#F1D5E0] bg-white p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-xs font-semibold text-[#3A0519]">{item.requirement}</p>
+                          <span className={"rounded-full px-2 py-1 text-[10px] font-bold " + (item.status === "Matched" ? "bg-green-50 text-green-700" : item.status === "Partial" ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-700")}>{item.status}</span>
+                        </div>
+                        <p className="mt-1 text-[10px] text-gray-400">{item.priority} qualification</p>
+                        {item.evidence && <p className="mt-1 text-xs leading-5 text-gray-600">Resume evidence: {item.evidence}</p>}
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>}
           </div>
         )}
