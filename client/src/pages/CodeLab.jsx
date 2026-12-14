@@ -23,7 +23,6 @@ const LANGUAGES = [
   { name: "Kotlin", extension: "kt", version: "Kotlin" },
   { name: "Swift", extension: "swift", version: "Swift" },
   { name: "Bash", extension: "sh", version: "Bash" },
-  { name: "SQL", extension: "sql", version: "SQLite" },
 ];
 
 const STARTERS = {
@@ -173,9 +172,9 @@ function CodeLab() {
               <p className="mt-2 max-w-2xl text-sm leading-6 text-white/65">Write any program, provide standard input and run it instantly. No problem statements, hidden tests or submissions.</p>
             </div>
             <div className="flex flex-wrap gap-2 text-xs font-semibold text-white/75">
-              <span className="rounded-lg border border-white/15 bg-white/5 px-3 py-2">15 languages</span>
+              <span className="rounded-lg border border-white/15 bg-white/5 px-3 py-2">14 languages</span>
               <span className="rounded-lg border border-white/15 bg-white/5 px-3 py-2">Monaco Editor</span>
-              <span className="rounded-lg border border-white/15 bg-white/5 px-3 py-2">Judge0 runtime</span>
+              <span className="rounded-lg border border-white/15 bg-white/5 px-3 py-2">Piston runtime</span>
             </div>
           </div>
         </section>
@@ -245,7 +244,7 @@ function CodeLab() {
                 </div>}
               </div>
             </section>
-            <div className="rounded-xl border border-[#F1D5E0] bg-[#FFF9FB] p-3 text-[11px] leading-5 text-slate-500">Execution runs in Judge0's isolated environment. Do not enter passwords, API keys or other secrets into code or standard input. Availability of language versions depends on your Judge0 provider.</div>
+            <div className="rounded-xl border border-[#F1D5E0] bg-[#FFF9FB] p-3 text-[11px] leading-5 text-slate-500">Execution runs on the configured Piston sandbox. Do not enter passwords, API keys or other secrets into code or standard input. Available languages depend on the runtimes installed by the server administrator.</div>
           </aside>
         </section>
       </div>
