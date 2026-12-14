@@ -27,7 +27,7 @@ InterviewPath AI brings multiple interview-preparation tools together in one pla
 ### CodeLab
 - Write and execute programs in supported languages using the Monaco editor.
 - Provide custom standard input, inspect compiler/runtime output, and revisit personal execution history.
-- Code execution is delegated to a separately hosted Piston sandbox; see [the Piston self-hosting guide](docs/piston-self-hosting.md).
+- Code execution is delegated to the configured Judge0 API.
 
 ### Career and Interview Exploration
 - Explore company and role-related information.
@@ -48,7 +48,7 @@ InterviewPath AI brings multiple interview-preparation tools together in one pla
 | Backend | Node.js, Express.js |
 | Database | MongoDB, Mongoose |
 | AI Integration | Google Gemini API using `@google/genai` |
-| Code Execution | Self-hosted Piston execution engine |
+| Code Execution | Judge0 API |
 | Authentication | JSON Web Tokens (JWT), bcryptjs |
 | Resume Processing | Multer, PDF.js (`pdfjs-dist`) |
 | HTTP Client | Axios |
@@ -109,12 +109,12 @@ MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret
 GEMINI_API_KEY=your_gemini_api_key
 CLIENT_URL=http://localhost:5173
-PISTON_API_URL=https://your-private-piston-host/api/v2
-# Optional: bearer token enforced by your private reverse proxy
-PISTON_API_TOKEN=your_proxy_token
+JUDGE0_API_URL=your_judge0_api_url
+JUDGE0_API_KEY=your_judge0_api_key
+JUDGE0_API_HOST=your_judge0_api_host
 ```
 
-Add your own credentials. Do not commit the `.env` file or expose API keys. For CodeLab execution, provision a separate Piston host and secure it behind a private network or authenticated reverse proxy; details are in the [deployment guide](docs/piston-self-hosting.md).
+Add your own credentials. Do not commit the `.env` file or expose API keys. For CodeLab execution, configure your Judge0 API endpoint and credentials. Keep your credentials private and do not commit the `.env` file.
 
 Start the backend development server:
 
