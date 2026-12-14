@@ -20,7 +20,7 @@ export const executeCode = async ({ code, language, stdin = "" }) => {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 25000);
   try {
-    const submitRes = await fetch(`${url.replace(/\\/$/, "")}/submissions?base64_encoded=false&wait=true`, {
+    const submitRes = await fetch(\`\${url.replace(/\/$/, "")}/submissions?base64_encoded=false&wait=true\`, {
       method: "POST", headers, signal: controller.signal,
       body: JSON.stringify({ source_code: code, language_id: languageId, stdin }),
     });
