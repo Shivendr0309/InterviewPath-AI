@@ -3,6 +3,7 @@ dotenv.config();
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import { GoogleGenAI } from "@google/genai";
 import ResumeAnalysis from "../models/ResumeAnalysis.js";
+import { extractDocxText } from "../utils/extractDocxText.js";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const strings = (value) => Array.isArray(value) ? value.filter((x) => typeof x === "string").slice(0, 20) : [];
@@ -18,21 +19,26 @@ const parseJson = (value) => {
 export const analyzeResume = async (req, res) => {
   try {
     if (!req.user?.id) return res.status(401).json({ success: false, message: "Unauthorized. Please login again." });
-    if (!req.file || req.file.mimetype !== "application/pdf") {
-      return res.status(400).json({ success: false, message: "Please upload a valid PDF resume." });
+    const supportedTypes = ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
+    if (!req.file || !supportedTypes.includes(req.file.mimetype)) {
+      return res.status(400).json({ success: false, message: "Please upload a valid PDF or DOCX resume." });
     }
     const jobDescription = String(req.body?.jobDescription || "").trim();
     if (jobDescription.length > 12000) return res.status(400).json({ success: false, message: "Job description must be 12,000 characters or fewer." });
 
-    const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(req.file.buffer) }).promise;
     let resumeText = "";
-    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
-      const page = await pdf.getPage(pageNumber);
-      const content = await page.getTextContent();
-      resumeText += content.items.map((item) => item.str).join(" ") + "\n";
+    if (req.file.mimetype === "application/pdf") {
+      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(req.file.buffer) }).promise;
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+        const page = await pdf.getPage(pageNumber);
+        const content = await page.getTextContent();
+        resumeText += content.items.map((item) => item.str).join(" ") + "\n";
+      }
+    } else {
+      resumeText = extractDocxText(req.file.buffer);
     }
     resumeText = resumeText.trim().slice(0, 30000);
-    if (!resumeText) return res.status(400).json({ success: false, message: "Could not extract text from this PDF. Please upload a text-based resume." });
+    if (!resumeText) return res.status(400).json({ success: false, message: "Could not extract text from this file. Please upload a text-based PDF or DOCX resume." });
 
     const schemaExample = {
       atsScore: 0,
