@@ -1,17 +1,17 @@
 import CodeExecution from "../models/CodeExecution.js";
-import { executeCode, isJudge0Configured } from "../utils/judge0.js";
+import { executeCode, isPistonConfigured } from "../utils/judge0.js";
 
 const MAX_CODE_LENGTH = 50000;
 const MAX_INPUT_LENGTH = 20000;
 const SUPPORTED_LANGUAGES = [
   "C", "C++", "C#", "Java", "JavaScript", "Python", "Go", "Rust",
-  "PHP", "Ruby", "Kotlin", "TypeScript", "Swift", "Bash", "SQL",
+  "PHP", "Ruby", "Kotlin", "TypeScript", "Swift", "Bash",
 ];
 
 export const runCompilerCode = async (req, res) => {
   try {
-    if (!isJudge0Configured()) {
-      return res.status(503).json({ success: false, message: "Code execution is not configured. Configure Judge0 on the backend." });
+    if (!isPistonConfigured()) {
+      return res.status(503).json({ success: false, message: "Code execution is not configured. Set PISTON_API_URL to your self-hosted Piston API." });
     }
 
     const { code, language, stdin = "" } = req.body || {};
