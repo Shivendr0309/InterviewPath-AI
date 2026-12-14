@@ -1,5 +1,5 @@
 import CodeExecution from "../models/CodeExecution.js";
-import { executeCode, isPistonConfigured } from "../utils/judge0.js";
+import { executeCode, isPistonConfigured } from "../utils/piston.js";
 
 const MAX_CODE_LENGTH = 50000;
 const MAX_INPUT_LENGTH = 20000;
