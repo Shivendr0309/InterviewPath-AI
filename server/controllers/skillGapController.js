@@ -14,7 +14,7 @@ export const getSkillGapReport = async (req, res) => {
     const userId = req.user.id;
     const [resume, submissions, interviews, companyPlans] = await Promise.all([
       ResumeAnalysis.findOne({ userId }).sort({ createdAt: -1 }).lean(),
-      Submission.find({ userId }).populate("problemId", "topic").sort({ createdAt: -1 }).limit(300).lean(),
+      Submission.find({ userId, passed: true, mode: "submit" }).populate("problemId", "topic").sort({ createdAt: -1 }).limit(300).lean(),
       InterviewSession.find({ userId }).sort({ createdAt: -1 }).limit(20).lean(),
       CompanyPreparation.find({ userId }).select("tasks").sort({ updatedAt: -1 }).limit(10).lean(),
     ]);
