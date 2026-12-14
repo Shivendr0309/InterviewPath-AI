@@ -57,6 +57,9 @@ export const analyzeResume = async (req, res) => {
       "All scores are estimates from 0 to 100, not claims about a real ATS. Score breakdown dimensions: keywords, skills, experience, formatting, sections. Keep overall score reasonably consistent.",
       "Assess relevant sections including contact, summary, skills, experience, projects, education and certifications. Only mark meaningful omissions as Missing.",
       "Never invent skills, employers, dates, metrics, credentials or achievements. Rewrites must preserve the original facts and numbers. Only rewrite bullet points that actually appear in the resume; otherwise return an empty array.",
+      "For every section, give section-specific recommendations. Each recommendation must identify the exact content to add, clarify, remove, or reorganize. For a missing section, explain what belongs there. Avoid generic advice such as 'improve this section'.",
+      "Bullet rewrites are high-risk: original must be a verbatim bullet or sentence copied from the supplied resume (whitespace differences are acceptable). If you cannot locate the exact source text, omit the rewrite. The improved version may improve clarity, structure, and action verbs, but must not add tools, technologies, responsibilities, scope, outcomes, numbers, percentages, dates, employers, credentials, or claims absent from that original bullet. Preserve every number and factual qualifier exactly. Do not turn participation into leadership or contribution into ownership.",
+      "For each rewrite, explain briefly what wording changed. Prefer concise, achievement-oriented phrasing without fabricating a result. Return at most 8 rewrites.",
       "Use status values Strong, Needs improvement, or Missing. Make feedback specific and actionable.",
       "RESUME TEXT:\n" + resumeText,
       "JOB DESCRIPTION:\n" + (jobDescription || "Not provided"),
@@ -71,7 +74,19 @@ export const analyzeResume = async (req, res) => {
     const breakdown = raw.scoreBreakdown || {};
     const rawSkills = raw.skills || {};
     const sectionList = Array.isArray(raw.sections) ? raw.sections : [];
-    const rewriteList = Array.isArray(raw.rewrittenBulletPoints) ? raw.rewrittenBulletPoints : [];
+    const normalizeEvidence = (value) => String(value || "").toLowerCase().replace(/\\s+/g, " ").replace(/[•▪◦]/g, "").trim();
+    const resumeNormalized = normalizeEvidence(resumeText);
+    const factualTokens = (value) => String(value || "").match(/\\b\\d+(?:[.,]\\d+)?%?\\b/g) || [];
+    const rewriteList = (Array.isArray(raw.rewrittenBulletPoints) ? raw.rewrittenBulletPoints : [])
+      .filter((item) => {
+        const original = normalizeEvidence(item.original);
+        const improved = String(item.improved || "").trim();
+        if (!original || !improved || !resumeNormalized.includes(original)) return false;
+        const originalNumbers = factualTokens(item.original).sort();
+        const improvedNumbers = factualTokens(improved).sort();
+        return originalNumbers.length === improvedNumbers.length &&
+          originalNumbers.every((number, index) => number === improvedNumbers[index]);
+      }).slice(0, 8);
     const job = raw.jobMatch || {};
     const analysis = {
       atsScore: Math.max(0, Math.min(100, Number(raw.atsScore) || 0)),
@@ -89,7 +104,7 @@ export const analyzeResume = async (req, res) => {
         feedback: String(item.feedback || "").slice(0, 700),
         recommendations: strings(item.recommendations),
       })),
-      rewrittenBulletPoints: rewriteList.slice(0, 10).map((item) => ({
+      rewrittenBulletPoints: rewriteList.map((item) => ({
         original: String(item.original || "").slice(0, 600),
         improved: String(item.improved || "").slice(0, 700),
         reason: String(item.reason || "").slice(0, 400),
