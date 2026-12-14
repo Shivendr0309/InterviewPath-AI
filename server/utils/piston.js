@@ -39,7 +39,7 @@ let cachedRuntimes = null;
 let runtimesFetchedAt = 0;
 
 const getConfig = () => ({
-  url: process.env.PISTON_API_URL?.replace(/\\/$/, ""),
+  url: process.env.PISTON_API_URL?.replace(/\/$/, ""),
   token: process.env.PISTON_API_TOKEN,
 });
 
