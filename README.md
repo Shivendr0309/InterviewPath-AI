@@ -24,9 +24,10 @@ InterviewPath AI brings multiple interview-preparation tools together in one pla
 - Extract resume text and analyze it with AI.
 - Receive an ATS-style score, identified skills, strengths, missing keywords, and improvement suggestions.
 
-### Coding Practice
-- Browse coding problems and submit solutions.
-- Track coding submissions and practice progress.
+### CodeLab
+- Write and execute programs in supported languages using the Monaco editor.
+- Provide custom standard input, inspect compiler/runtime output, and revisit personal execution history.
+- Code execution is delegated to a separately hosted Piston sandbox; see [the Piston self-hosting guide](docs/piston-self-hosting.md).
 
 ### Career and Interview Exploration
 - Explore company and role-related information.
@@ -47,6 +48,7 @@ InterviewPath AI brings multiple interview-preparation tools together in one pla
 | Backend | Node.js, Express.js |
 | Database | MongoDB, Mongoose |
 | AI Integration | Google Gemini API using `@google/genai` |
+| Code Execution | Self-hosted Piston execution engine |
 | Authentication | JSON Web Tokens (JWT), bcryptjs |
 | Resume Processing | Multer, PDF.js (`pdfjs-dist`) |
 | HTTP Client | Axios |
@@ -107,9 +109,12 @@ MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret
 GEMINI_API_KEY=your_gemini_api_key
 CLIENT_URL=http://localhost:5173
+PISTON_API_URL=https://your-private-piston-host/api/v2
+# Optional: bearer token enforced by your private reverse proxy
+PISTON_API_TOKEN=your_proxy_token
 ```
 
-Add your own credentials. Do not commit the `.env` file or expose API keys.
+Add your own credentials. Do not commit the `.env` file or expose API keys. For CodeLab execution, provision a separate Piston host and secure it behind a private network or authenticated reverse proxy; details are in the [deployment guide](docs/piston-self-hosting.md).
 
 Start the backend development server:
 
@@ -169,6 +174,7 @@ The backend exposes versioned API routes under `/api/v1`. Main route groups incl
 | `/api/v1/companies` | Company information |
 | `/api/v1/problems` | Coding problems |
 | `/api/v1/submissions` | Coding submissions |
+| `/api/v1/compiler` | CodeLab execution and personal run history |
 | `/api/v1/profile` | User profile |
 | `/api/v1/interview-experiences` | Interview experience community |
 
