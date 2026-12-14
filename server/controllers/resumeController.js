@@ -5,7 +5,7 @@ import { GoogleGenAI } from "@google/genai";
 import ResumeAnalysis from "../models/ResumeAnalysis.js";
 import { extractDocxText } from "../utils/extractDocxText.js";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+export const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const strings = (value) => Array.isArray(value) ? value.filter((x) => typeof x === "string").slice(0, 20) : [];
 const parseJson = (value) => {
   const fence = String.fromCharCode(96).repeat(3);
