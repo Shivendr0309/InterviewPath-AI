@@ -31,24 +31,18 @@ cd ..
 
 The API starts on port 2000. The API initially has no language packages installed.
 
-Install the initial CodeLab runtimes using the Piston CLI (run from the cloned Piston directory):
+Install the packages you need with the Piston package manager. First inspect the package catalog, then install the matching package names:
 
 ```bash
-cli/index.js ppman install gcc
+cli/index.js ppman list
 cli/index.js ppman install python
 cli/index.js ppman install node
 cli/index.js ppman install java
-cli/index.js ppman install go
-cli/index.js ppman install rust
-cli/index.js ppman install php
-cli/index.js ppman install ruby
-cli/index.js ppman install kotlin
-cli/index.js ppman install swift
-cli/index.js ppman install dotnet
-cli/index.js ppman install bash
+cli/index.js ppman install gcc
 ```
 
-Package names and availability can change; check `cli/index.js ppman list` before installing. CodeLab resolves runtime names and versions from Piston's live `/api/v2/runtimes` response. A language is usable only after its matching runtime is installed.
+Add other languages only when their package is listed by the package manager. For example, C and C++ are normally provided by the GCC toolchain. Runtime names and aliases are checked against Piston's live `/api/v2/runtimes` response, so CodeLab will report a clear unavailable-runtime message if a package has not been installed.
+
 
 ## 3. Secure the API
 
