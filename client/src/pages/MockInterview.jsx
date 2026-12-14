@@ -116,6 +116,7 @@ function MockInterview() {
 
       const newQuestion = response.data.question;
 
+      if (responseToSave) setHistory((prev) => [...prev, responseToSave]);
       setQuestionId(response.data.questionId);
       setQuestion(newQuestion);
 
@@ -142,7 +143,7 @@ function MockInterview() {
   // NEXT QUESTION
   // ============================================================
 
-  const getNextQuestion = async () => {
+  const getNextQuestion = async (responseToSave = null) => {
     try {
       setLoading(true);
       setError("");
@@ -216,11 +217,13 @@ function MockInterview() {
       setEvaluation(response.data.evaluation);
 
       setFinished(true);
+      return true;
     } catch (err) {
       setError(
         err.response?.data?.message ||
           "Failed to generate final interview evaluation."
       );
+      return false;
     } finally {
       setLoading(false);
     }
@@ -260,19 +263,18 @@ function MockInterview() {
       currentResponse,
     ];
 
-    setHistory(updatedHistory);
-    setAnswer("");
-
-    if (
-      questionNumber >= Number(questionCount)
-    ) {
-      await generateFinalEvaluation(
-        updatedHistory
-      );
+    if (questionNumber >= Number(questionCount)) {
+      const completed = await generateFinalEvaluation(updatedHistory);
+      if (completed) {
+        setHistory(updatedHistory);
+        setAnswer("");
+      }
       return;
     }
 
-    await getNextQuestion();
+    // Keep the current answer until the next question is successfully generated.
+    // This prevents a failed request from losing the answer or duplicating it in history.
+    await getNextQuestion(currentResponse);
   };
 
   // ============================================================
