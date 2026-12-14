@@ -137,6 +137,7 @@ For Coding:
 
     // Store question and correct answer on the backend.
     const savedQuestion = await InterviewQuestion.create({
+      userId: req.user.id,
       role,
       company: company || "",
       interviewType: interviewType || "Technical",
@@ -195,7 +196,7 @@ export const evaluateAnswer = async (req, res) => {
     }
 
     const interviewQuestion =
-      await InterviewQuestion.findById(questionId);
+      await InterviewQuestion.findOne({ _id: questionId, userId: req.user.id });
 
     if (!interviewQuestion) {
       return res.status(404).json({
@@ -332,23 +333,41 @@ export const finalEvaluation = async (req, res) => {
     // =========================
     // VALIDATION
     // =========================
-    if (!role || !Array.isArray(responses) || !responses.length || responses.length > 15) {
+    if (!role || typeof role !== "string" || !Array.isArray(responses) || !responses.length || responses.length > 15) {
       return res.status(400).json({
         success: false,
         message: "Interview data is required.",
       });
     }
 
-    // =========================
-    // FIND QUESTIONS
-    // =========================
-    const questionIds = responses
-      .map((item) => item.questionId)
-      .filter(Boolean);
+    const validResponses = responses.every((item) =>
+      item && typeof item === "object" &&
+      typeof item.questionId === "string" &&
+      typeof item.answer === "string" &&
+      item.answer.trim().length > 0 &&
+      item.answer.length <= 10000
+    );
+    const questionIds = responses.map((item) => item.questionId);
+    if (!validResponses || new Set(questionIds).size !== questionIds.length) {
+      return res.status(400).json({
+        success: false,
+        message: "Each response must contain a unique question ID and a non-empty answer of at most 10,000 characters.",
+      });
+    }
 
+    // =========================
+    // FIND QUESTIONS OWNED BY THIS USER
+    // =========================
     const questions = await InterviewQuestion.find({
       _id: { $in: questionIds },
+      userId: req.user.id,
     });
+    if (questions.length !== responses.length) {
+      return res.status(400).json({
+        success: false,
+        message: "One or more interview questions are invalid or have expired. Please restart the interview.",
+      });
+    }
 
     const questionMap = new Map(
       questions.map((item) => [
