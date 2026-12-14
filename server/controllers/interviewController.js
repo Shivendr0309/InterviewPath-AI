@@ -4,7 +4,7 @@ dotenv.config();
 import { GoogleGenAI } from "@google/genai";
 import InterviewQuestion from "../models/InterviewQuestion.js";
 import InterviewSession from "../models/InterviewSession.js";
-const ai = new GoogleGenAI({
+export const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
 });
 
