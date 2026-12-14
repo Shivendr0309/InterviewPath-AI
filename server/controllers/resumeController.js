@@ -74,9 +74,9 @@ export const analyzeResume = async (req, res) => {
     const breakdown = raw.scoreBreakdown || {};
     const rawSkills = raw.skills || {};
     const sectionList = Array.isArray(raw.sections) ? raw.sections : [];
-    const normalizeEvidence = (value) => String(value || "").toLowerCase().replace(/\\s+/g, " ").replace(/[•▪◦]/g, "").trim();
+    const normalizeEvidence = (value) => String(value || "").toLowerCase().replace(/\s+/g, " ").replace(/[•▪◦]/g, "").trim();
     const resumeNormalized = normalizeEvidence(resumeText);
-    const factualTokens = (value) => String(value || "").match(/\\b\\d+(?:[.,]\\d+)?%?\\b/g) || [];
+    const factualTokens = (value) => String(value || "").match(/\b\d+(?:[.,]\d+)?%?\b/g) || [];
     const rewriteList = (Array.isArray(raw.rewrittenBulletPoints) ? raw.rewrittenBulletPoints : [])
       .filter((item) => {
         const original = normalizeEvidence(item.original);
