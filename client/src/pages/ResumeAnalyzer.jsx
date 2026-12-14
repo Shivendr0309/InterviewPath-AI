@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import { FaUpload, FaFilePdf, FaBullseye, FaChartLine, FaLightbulb, FaPen, FaArrowLeft, FaCheckCircle, FaSyncAlt, FaFileAlt, FaStar, FaTimes, FaDownload } from "react-icons/fa";
@@ -166,6 +166,7 @@ function ResumeAnalyzer() {
                 </p>
               )}
             </form>
+            <ResumeHistory />
             <p className="mt-3 shrink-0 text-center text-[11px] text-gray-400">
               AI-generated guidance is an estimate. Review suggestions before updating your resume.
             </p>
@@ -177,6 +178,61 @@ function ResumeAnalyzer() {
         )}
       </div>
     </main>
+  );
+}
+
+
+function ResumeHistory() {
+  const [history, setHistory] = useState([]);
+  const [loadingHistory, setLoadingHistory] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+        const response = await api.get("/resume/history", {
+          headers: { Authorization: "Bearer " + token },
+        });
+        if (active) setHistory(response.data.history || []);
+      } catch {
+        // History is supplementary; keep the analyzer usable if it is unavailable.
+      } finally {
+        if (active) setLoadingHistory(false);
+      }
+    };
+    load();
+    return () => { active = false; };
+  }, []);
+
+  if (loadingHistory || !history.length) return null;
+  const previous = history[1];
+  const latest = history[0];
+  const change = previous ? Number(latest.atsScore) - Number(previous.atsScore) : null;
+
+  return (
+    <section className="mt-3 rounded-xl border border-[#F1D5E0] bg-white p-3 shadow-sm">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-sm font-bold text-[#3A0519]">Your resume history</h2>
+          <p className="text-[11px] text-gray-500">Your latest 20 analyses, visible only to your account.</p>
+        </div>
+        {change !== null && <span className={"rounded-full px-2.5 py-1 text-xs font-bold " + (change > 0 ? "bg-green-50 text-green-700" : change < 0 ? "bg-amber-50 text-amber-700" : "bg-gray-100 text-gray-600")}>
+          {change > 0 ? "+" : ""}{change} points since previous analysis
+        </span>}
+      </div>
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {history.slice(0, 5).map((item) => (
+          <article key={item._id} className="min-w-[150px] flex-1 rounded-lg border border-[#F1D5E0] bg-[#FFFBFC] p-2">
+            <p className="truncate text-xs font-semibold text-[#670D2F]" title={item.fileName}>{item.fileName}</p>
+            <p className="mt-1 text-lg font-extrabold text-[#A53860]">{item.atsScore}<span className="text-[10px] font-medium text-gray-400">/100</span></p>
+            <p className="text-[10px] text-gray-500">{new Date(item.createdAt).toLocaleDateString()}</p>
+            <p className="mt-1 text-[10px] text-gray-500">{item.hasJobDescription ? "JD matched" : "General review"}</p>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
 
