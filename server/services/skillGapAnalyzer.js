@@ -98,6 +98,7 @@ export function buildSkillGapReport({ targetRole, resume, codingTopics = [], int
     const matchesSignal = (signal) => aliases.some((alias) => {
       const normalizedSignal = normalize(signal);
       const normalizedAlias = normalize(alias);
+      if (!normalizedSignal) return false;
       return normalizedSignal === normalizedAlias || normalizedSignal.includes(` ${normalizedAlias} `) || normalizedAlias.includes(` ${normalizedSignal} `);
     });
     const mentionedAsGap = missingKeywords.some((gap) => matchesSignal(gap));
