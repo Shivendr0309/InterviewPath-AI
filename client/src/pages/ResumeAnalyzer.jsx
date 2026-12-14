@@ -18,7 +18,9 @@ function ResumeAnalyzer() {
 
   const selectFile = (selected) => {
     if (!selected) return;
-    if (selected.type !== "application/pdf") { setMessage("Only PDF files are allowed."); return; }
+    const isPdf = selected.type === "application/pdf" || selected.name.toLowerCase().endsWith(".pdf");
+    const isDocx = selected.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || selected.name.toLowerCase().endsWith(".docx");
+    if (!isPdf && !isDocx) { setMessage("Only PDF and DOCX files are allowed."); return; }
     if (selected.size > 5 * 1024 * 1024) { setMessage("Resume size must be less than 5 MB."); return; }
     setFile(selected); setAnalysis(null); setMessage("");
   };
@@ -92,7 +94,7 @@ function ResumeAnalyzer() {
               <div className="flex min-h-0 flex-col gap-2">
                 <div className="flex items-center justify-between">
                   <label className="text-sm font-bold text-[#3A0519]">1. Upload your resume</label>
-                  <span className="text-xs text-gray-400">PDF · Max 5 MB</span>
+                  <span className="text-xs text-gray-400">PDF or DOCX · Max 5 MB</span>
                 </div>
                 <div
                   onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
@@ -101,11 +103,11 @@ function ResumeAnalyzer() {
                   onClick={() => { if (!file) inputRef.current?.click(); }}
                   className={"flex min-h-[190px] flex-1 flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-5 text-center transition " + (dragging ? "border-[#A53860] bg-[#FFF0F5]" : "border-[#EFB8CA] bg-[#FFFBFC]") + (!file ? " cursor-pointer hover:bg-[#FFF7FA]" : "")}
                 >
-                  <input ref={inputRef} type="file" accept=".pdf,application/pdf" className="hidden" onChange={(e) => { selectFile(e.target.files[0]); e.target.value = ""; }} />
+                  <input ref={inputRef} type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="hidden" onChange={(e) => { selectFile(e.target.files[0]); e.target.value = ""; }} />
                   {!file ? (
                     <>
                       <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#FCE5ED] text-xl text-[#A53860]"><FaFilePdf /></div>
-                      <p className="text-base font-bold text-[#3A0519]">Drag & drop your PDF</p>
+                      <p className="text-base font-bold text-[#3A0519]">Drag & drop your resume</p>
                       <p className="mt-1 text-xs text-gray-500">or choose a file from your device</p>
                       <button type="button" onClick={(e) => { e.stopPropagation(); inputRef.current?.click(); }} className="mt-4 rounded-lg bg-[#670D2F] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#3A0519]">
                         <FaUpload className="mr-2 inline" /> Browse files
