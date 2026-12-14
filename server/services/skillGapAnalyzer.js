@@ -83,33 +83,39 @@ export const getSupportedSkillGapRoles = () => Object.entries(ROLE_PROFILES).map
 export function buildSkillGapReport({ targetRole, resume, codingTopics = [], interviewWeakAreas = [], companyTasks = [] }) {
   const profile = ROLE_PROFILES[targetRole];
   if (!profile) throw new Error("Unsupported target role.");
+  // Only positive evidence can establish coverage. Weak interview areas and
+  // planned company-preparation tasks are gap signals, not proof of proficiency.
   const evidence = unique([
     ...(resume?.skillsFound || []),
     ...(resume?.skills?.matched || []),
-    ...(resume?.skills?.partial || []),
-    ...(codingTopics || []),
-    ...(interviewWeakAreas || []),
-    ...(companyTasks || [])
+    ...(codingTopics || [])
   ]);
-  const evidenceText = normalize(evidence.join(" "));
+  const evidenceText = ` ${normalize(evidence.join(" "))} `;
   const missingKeywords = unique([...(resume?.missingKeywords || []), ...(resume?.skills?.missing || [])]);
+  const weakAreas = unique(interviewWeakAreas);
   const skills = profile.skills.map(([name, aliases, whyItMatters, action]) => {
-    const found = aliases.some((alias) => evidenceText.includes(normalize(alias)));
-    const mentionedAsGap = missingKeywords.some((gap) => normalize(gap).includes(normalize(name)) || normalize(name).includes(normalize(gap)));
-    const status = found ? "evidenced" : mentionedAsGap ? "resume_gap" : "not_evidenced";
-    return { name, status, whyItMatters, action, aliases };
+    const found = aliases.some((alias) => evidenceText.includes(` ${normalize(alias)} `));
+    const matchesSignal = (signal) => aliases.some((alias) => {
+      const normalizedSignal = normalize(signal);
+      const normalizedAlias = normalize(alias);
+      return normalizedSignal === normalizedAlias || normalizedSignal.includes(` ${normalizedAlias} `) || normalizedAlias.includes(` ${normalizedSignal} `);
+    });
+    const mentionedAsGap = missingKeywords.some((gap) => matchesSignal(gap));
+    const flaggedWeak = weakAreas.some((area) => matchesSignal(area));
+    const status = found ? "evidenced" : mentionedAsGap || flaggedWeak ? "resume_gap" : "not_evidenced";
+    return { name, status, whyItMatters, action, aliases, flaggedWeak };
   });
   const evidenced = skills.filter((skill) => skill.status === "evidenced").length;
   const score = Math.round((evidenced / skills.length) * 100);
   const priority = { resume_gap: 0, not_evidenced: 1, evidenced: 2 };
   const learningPath = skills.filter((skill) => skill.status !== "evidenced").sort((a, b) => priority[a.status] - priority[b.status]).map((skill, index) => ({
     order: index + 1, skill: skill.name, priority: skill.status === "resume_gap" ? "High" : index < 3 ? "High" : "Medium",
-    reason: skill.status === "resume_gap" ? "Flagged by your latest resume analysis." : "This skill is not evidenced in the data currently available.",
+    reason: skill.flaggedWeak ? "Previously identified as a weak area in your mock interview feedback." : skill.status === "resume_gap" ? "Flagged by your latest resume analysis." : "This skill is not evidenced in the data currently available.",
     action: skill.action
   }));
   return {
     targetRole, category: profile.category, score, evidencedCount: evidenced, totalSkills: skills.length,
-    skills: skills.map(({ aliases, ...skill }) => skill), learningPath,
+    skills: skills.map(({ aliases, flaggedWeak, ...skill }) => skill), learningPath,
     evidenceSources: { resume: Boolean(resume), codingTopics: unique(codingTopics).length, interviewWeakAreas: unique(interviewWeakAreas).length, companyTasks: unique(companyTasks).length },
     disclaimer: "This is an evidence-coverage estimate from your saved InterviewPath activity, not a validated measure of your actual ability. Not evidenced does not mean you do not have the skill."
   };
