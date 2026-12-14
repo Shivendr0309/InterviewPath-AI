@@ -35,6 +35,12 @@ const resumeAnalysisSchema = new mongoose.Schema({
     matchedKeywords: [String],
     missingKeywords: [String],
     summary: String,
+    requirementBreakdown: [{
+      requirement: String,
+      priority: { type: String, enum: ["Required", "Preferred"] },
+      status: { type: String, enum: ["Matched", "Partial", "Missing"] },
+      evidence: String,
+    }],
   },
   hasJobDescription: { type: Boolean, default: false },
 }, { timestamps: true });
