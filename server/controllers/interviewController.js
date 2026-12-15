@@ -8,6 +8,43 @@ export const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
 });
 
+const parseAiJson = (text) => {
+  if (typeof text !== "string" || !text.trim()) throw new Error("AI returned an empty response.");
+  const cleaned = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+  return JSON.parse(cleaned);
+};
+
+const isNonEmptyString = (value, maxLength = 2000) =>
+  typeof value === "string" && value.trim().length > 0 && value.trim().length <= maxLength;
+
+const normalizeStringList = (value, maxItems = 8) =>
+  Array.isArray(value)
+    ? value.filter((item) => isNonEmptyString(item, 500)).map((item) => item.trim()).slice(0, maxItems)
+    : [];
+
+const normalizeScore = (value) => {
+  const score = Number(value);
+  if (!Number.isFinite(score) || score < 0 || score > 10) return null;
+  return Math.round(score * 10) / 10;
+};
+
+const normalizeQuestionFeedback = (items, expectedCount) => {
+  if (!Array.isArray(items) || items.length !== expectedCount) return null;
+  const normalized = items.map((item, index) => {
+    const score = normalizeScore(item?.score);
+    if (!item || typeof item !== "object" || score === null || !isNonEmptyString(item.feedback, 2000)) return null;
+    return {
+      questionNumber: index + 1,
+      score,
+      feedback: item.feedback.trim(),
+      strengths: normalizeStringList(item.strengths),
+      improvements: normalizeStringList(item.improvements),
+      idealAnswer: typeof item.idealAnswer === "string" ? item.idealAnswer.trim().slice(0, 3000) : "",
+    };
+  });
+  return normalized.every(Boolean) ? normalized : null;
+};
+
 // =====================================================
 // START / GENERATE INTERVIEW QUESTION
 // =====================================================
@@ -119,19 +156,21 @@ For Coding:
       contents: prompt,
     });
 
-    let resultText = response.text || "";
-
-    resultText = resultText
-      .replace(/```json/g, "")
-      .replace(/```/g, "")
-      .trim();
-
-    const result = JSON.parse(resultText);
-
-    if (!result.question) {
-      return res.status(500).json({
+    const result = parseAiJson(response.text);
+    const generatedQuestion = typeof result.question === "string" ? result.question.trim() : "";
+    const generatedOptions = Array.isArray(result.options) ? result.options.map((item) => typeof item === "string" ? item.trim() : "") : [];
+    const isMcq = questionType === "MCQ";
+    const validMcq = !isMcq || (
+      generatedOptions.length === 4 &&
+      generatedOptions.every((item) => item.length > 0 && item.length <= 500) &&
+      new Set(generatedOptions.map((item) => item.toLowerCase())).size === 4 &&
+      typeof result.correctAnswer === "string" &&
+      generatedOptions.includes(result.correctAnswer.trim())
+    );
+    if (!isNonEmptyString(generatedQuestion, 3000) || !validMcq) {
+      return res.status(502).json({
         success: false,
-        message: "AI did not generate a valid question.",
+        message: "AI returned an invalid interview question. Please try again.",
       });
     }
 
@@ -145,9 +184,9 @@ For Coding:
       difficulty: difficulty || "Medium",
       experienceLevel: experienceLevel || "Fresher",
       focusAreas,
-      question: result.question,
-      options: result.options || [],
-      correctAnswer: result.correctAnswer || null,
+      question: generatedQuestion,
+      options: isMcq ? generatedOptions : [],
+      correctAnswer: isMcq ? result.correctAnswer.trim() : null,
     });
 
     // Do NOT send correctAnswer to frontend.
@@ -270,14 +309,26 @@ Return ONLY valid JSON:
       contents: prompt,
     });
 
-    let resultText = response.text || "";
-
-    resultText = resultText
-      .replace(/```json/g, "")
-      .replace(/```/g, "")
-      .trim();
-
-    const result = JSON.parse(resultText);
+    const result = parseAiJson(response.text);
+    const overallScore = normalizeScore(result.overallScore);
+    const technicalScore = normalizeScore(result.technicalScore);
+    const problemSolvingScore = normalizeScore(result.problemSolvingScore);
+    const communicationScore = normalizeScore(result.communicationScore);
+    const questionFeedback = normalizeQuestionFeedback(result.questionFeedback, responses.length);
+    const strengths = normalizeStringList(result.strengths, 12);
+    const weakAreas = normalizeStringList(result.weakAreas, 12);
+    const recommendations = normalizeStringList(result.recommendations, 12);
+    if (
+      overallScore === null || technicalScore === null ||
+      problemSolvingScore === null || communicationScore === null ||
+      !isNonEmptyString(result.overallFeedback, 4000) ||
+      !questionFeedback || !strengths.length || !weakAreas.length || !recommendations.length
+    ) {
+      return res.status(502).json({
+        success: false,
+        message: "AI returned an incomplete interview evaluation. Please retry.",
+      });
+    }
 
     return res.status(200).json({
       success: true,
@@ -287,7 +338,7 @@ Return ONLY valid JSON:
           10
         ),
         feedback: result.feedback || "",
-        strengths: result.strengths || [],
+        strengths: strengths,
         improvements: result.improvements || [],
       },
     });
@@ -572,37 +623,30 @@ Return ONLY valid JSON:
         focusAreas,
 
         overallScore:
-          Number(result.overallScore) || 0,
+          overallScore,
 
         technicalScore:
-          Number(result.technicalScore) || 0,
+          technicalScore,
 
         problemSolvingScore:
-          Number(result.problemSolvingScore) || 0,
+          problemSolvingScore,
 
         communicationScore:
-          Number(result.communicationScore) || 0,
+          communicationScore,
 
         strengths:
-          result.strengths || [],
+          strengths,
 
         weakAreas:
-          result.weakAreas || [],
+          weakAreas,
 
         recommendations:
-          result.recommendations || [],
+          recommendations,
 
-        questionFeedback: Array.isArray(result.questionFeedback) ? result.questionFeedback.filter((item) => item && typeof item === "object").map((item, index) => ({
-          questionNumber: index + 1,
-          score: Math.min(Math.max(Number(item.score) || 0, 0), 10),
-          feedback: String(item.feedback || ""),
-          strengths: Array.isArray(item.strengths) ? item.strengths.filter((entry) => typeof entry === "string").slice(0, 8) : [],
-          improvements: Array.isArray(item.improvements) ? item.improvements.filter((entry) => typeof entry === "string").slice(0, 8) : [],
-          idealAnswer: String(item.idealAnswer || ""),
-        })).slice(0, responses.length) : [],
+        questionFeedback: questionFeedback,
 
         overallFeedback:
-          result.overallFeedback || "",
+          result.overallFeedback.trim(),
 
         responses: responses.map(
           (response) => ({
@@ -632,37 +676,30 @@ Return ONLY valid JSON:
 
       evaluation: {
         overallScore:
-          Number(result.overallScore) || 0,
+          overallScore,
 
         technicalScore:
-          Number(result.technicalScore) || 0,
+          technicalScore,
 
         problemSolvingScore:
-          Number(result.problemSolvingScore) || 0,
+          problemSolvingScore,
 
         communicationScore:
-          Number(result.communicationScore) || 0,
+          communicationScore,
 
         strengths:
-          result.strengths || [],
+          strengths,
 
         weakAreas:
-          result.weakAreas || [],
+          weakAreas,
 
         recommendations:
-          result.recommendations || [],
+          recommendations,
 
-        questionFeedback: Array.isArray(result.questionFeedback) ? result.questionFeedback.filter((item) => item && typeof item === "object").map((item, index) => ({
-          questionNumber: index + 1,
-          score: Math.min(Math.max(Number(item.score) || 0, 0), 10),
-          feedback: String(item.feedback || ""),
-          strengths: Array.isArray(item.strengths) ? item.strengths.filter((entry) => typeof entry === "string").slice(0, 8) : [],
-          improvements: Array.isArray(item.improvements) ? item.improvements.filter((entry) => typeof entry === "string").slice(0, 8) : [],
-          idealAnswer: String(item.idealAnswer || ""),
-        })).slice(0, responses.length) : [],
+        questionFeedback: questionFeedback,
 
         overallFeedback:
-          result.overallFeedback || "",
+          result.overallFeedback.trim(),
       },
     });
 
