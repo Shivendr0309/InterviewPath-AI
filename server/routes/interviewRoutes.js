@@ -1,4 +1,5 @@
 import express from "express";
+import { getInterviewHistory } from "../controllers/interviewHistoryController.js";
 
 import {
   startInterview,
@@ -8,6 +9,8 @@ import {
 import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = express.Router();
+
+router.get("/history", authMiddleware, getInterviewHistory);
 
 router.post("/start", authMiddleware, startInterview);
 
