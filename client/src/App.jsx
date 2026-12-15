@@ -13,6 +13,7 @@ import Profile from "./pages/Profile";
 
 import ResumeAnalyzer from "./pages/ResumeAnalyzer";
 import MockInterview from "./pages/MockInterview";
+import InterviewHistory from "./pages/InterviewHistory";
 import StudyPlanner from "./pages/StudyPlanner";
 
 import CompanyExplorer from "./pages/CompanyExplorer";
@@ -118,6 +119,8 @@ function App() {
           </ProtectedRoute>
         }
       />
+
+      <Route path="/interview-history" element={<ProtectedRoute><InterviewHistory /></ProtectedRoute>} />
 
       <Route
         path="/mock-interview"
