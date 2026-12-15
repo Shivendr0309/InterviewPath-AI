@@ -310,36 +310,23 @@ Return ONLY valid JSON:
     });
 
     const result = parseAiJson(response.text);
-    const overallScore = normalizeScore(result.overallScore);
-    const technicalScore = normalizeScore(result.technicalScore);
-    const problemSolvingScore = normalizeScore(result.problemSolvingScore);
-    const communicationScore = normalizeScore(result.communicationScore);
-    const questionFeedback = normalizeQuestionFeedback(result.questionFeedback, responses.length);
-    const strengths = normalizeStringList(result.strengths, 12);
-    const weakAreas = normalizeStringList(result.weakAreas, 12);
-    const recommendations = normalizeStringList(result.recommendations, 12);
-    if (
-      overallScore === null || technicalScore === null ||
-      problemSolvingScore === null || communicationScore === null ||
-      !isNonEmptyString(result.overallFeedback, 4000) ||
-      !questionFeedback || !strengths.length || !weakAreas.length || !recommendations.length
-    ) {
+    const score = normalizeScore(result.score);
+    if (score === null || !isNonEmptyString(result.feedback, 2000)) {
       return res.status(502).json({
         success: false,
-        message: "AI returned an incomplete interview evaluation. Please retry.",
+        message: "AI returned an invalid answer evaluation. Please retry.",
       });
     }
+    const strengths = normalizeStringList(result.strengths);
+    const improvements = normalizeStringList(result.improvements);
 
     return res.status(200).json({
       success: true,
       evaluation: {
-        score: Math.min(
-          Math.max(Number(result.score) || 0, 0),
-          10
-        ),
-        feedback: result.feedback || "",
-        strengths: strengths,
-        improvements: result.improvements || [],
+        score,
+        feedback: result.feedback.trim(),
+        strengths,
+        improvements,
       },
     });
   } catch (error) {
@@ -585,14 +572,26 @@ Return ONLY valid JSON:
       contents: prompt,
     });
 
-    let resultText = response.text || "";
-
-    resultText = resultText
-      .replace(/```json/g, "")
-      .replace(/```/g, "")
-      .trim();
-
-    const result = JSON.parse(resultText);
+    const result = parseAiJson(response.text);
+    const overallScore = normalizeScore(result.overallScore);
+    const technicalScore = normalizeScore(result.technicalScore);
+    const problemSolvingScore = normalizeScore(result.problemSolvingScore);
+    const communicationScore = normalizeScore(result.communicationScore);
+    const questionFeedback = normalizeQuestionFeedback(result.questionFeedback, responses.length);
+    const strengths = normalizeStringList(result.strengths, 12);
+    const weakAreas = normalizeStringList(result.weakAreas, 12);
+    const recommendations = normalizeStringList(result.recommendations, 12);
+    if (
+      overallScore === null || technicalScore === null ||
+      problemSolvingScore === null || communicationScore === null ||
+      !isNonEmptyString(result.overallFeedback, 4000) ||
+      !questionFeedback || !strengths.length || !weakAreas.length || !recommendations.length
+    ) {
+      return res.status(502).json({
+        success: false,
+        message: "AI returned an incomplete interview evaluation. Please retry.",
+      });
+    }
 
     // =========================
     // SAVE COMPLETE SESSION
