@@ -116,7 +116,6 @@ function MockInterview() {
 
       const newQuestion = response.data.question;
 
-      if (responseToSave) setHistory((prev) => [...prev, responseToSave]);
       setQuestionId(response.data.questionId);
       setQuestion(newQuestion);
 
@@ -167,6 +166,7 @@ function MockInterview() {
 
       const newQuestion = response.data.question;
 
+      if (responseToSave) setHistory((prev) => [...prev, responseToSave]);
       setQuestionId(response.data.questionId);
       setQuestion(newQuestion);
 
