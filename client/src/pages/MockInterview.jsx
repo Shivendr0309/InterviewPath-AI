@@ -282,14 +282,22 @@ function MockInterview() {
   // ============================================================
 
   const finishInterviewEarly = async () => {
-    if (history.length === 0) {
+    const responsesToEvaluate = answer.trim() && questionId
+      ? [...history, { questionId, question, answer }]
+      : history;
+
+    if (responsesToEvaluate.length === 0) {
       setError(
         "Please answer at least one question first."
       );
       return;
     }
 
-    await generateFinalEvaluation(history);
+    const completed = await generateFinalEvaluation(responsesToEvaluate);
+    if (completed) {
+      setHistory(responsesToEvaluate);
+      setAnswer("");
+    }
   };
 
   // ============================================================
