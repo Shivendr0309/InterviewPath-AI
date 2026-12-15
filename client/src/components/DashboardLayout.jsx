@@ -162,6 +162,11 @@ function DashboardLayout({
       icon: <FaMicrophone />,
     },
     {
+      to: "/interview-history",
+      label: "Interview History",
+      icon: <FaHistory />,
+    },
+    {
       to: "/resume-analyzer",
       label: "Resume Analyzer",
       icon: <FaFileAlt />,
