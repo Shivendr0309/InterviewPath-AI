@@ -32,6 +32,8 @@ function MockInterview() {
 
   const [difficulty, setDifficulty] =
     useState("Medium");
+  const [activeDifficulty, setActiveDifficulty] = useState("Medium");
+  const [lastAnswerFeedback, setLastAnswerFeedback] = useState(null);
 
   const [experienceLevel, setExperienceLevel] =
     useState("Fresher");
@@ -116,6 +118,8 @@ function MockInterview() {
 
       const newQuestion = response.data.question;
 
+      setActiveDifficulty(difficulty);
+      setLastAnswerFeedback(null);
       setQuestionId(response.data.questionId);
       setQuestion(newQuestion);
 
@@ -142,10 +146,22 @@ function MockInterview() {
   // NEXT QUESTION
   // ============================================================
 
-  const getNextQuestion = async (responseToSave = null) => {
+  const getNextQuestion = async (responseToSave = null, answerEvaluation = null) => {
     try {
       setLoading(true);
       setError("");
+
+      const difficultyLevels = ["Easy", "Medium", "Hard"];
+      const score = Number(answerEvaluation?.score);
+      const currentDifficultyIndex = difficultyLevels.indexOf(activeDifficulty);
+      const nextDifficultyIndex = Number.isFinite(score)
+        ? score < 4
+          ? Math.max(0, currentDifficultyIndex - 1)
+          : score >= 8
+            ? Math.min(difficultyLevels.length - 1, currentDifficultyIndex + 1)
+            : currentDifficultyIndex
+        : currentDifficultyIndex;
+      const nextDifficulty = difficultyLevels[nextDifficultyIndex] || difficulty;
 
       const response = await api.post(
         "/interview/start",
@@ -156,17 +172,21 @@ function MockInterview() {
           candidateContext,
           interviewType,
           questionType,
-          difficulty,
+          difficulty: nextDifficulty,
           experienceLevel,
           questionCount,
           focusAreas,
           previousQuestions,
+          previousAnswer: responseToSave?.answer || "",
+          previousEvaluation: answerEvaluation,
         }
       );
 
       const newQuestion = response.data.question;
 
       if (responseToSave) setHistory((prev) => [...prev, responseToSave]);
+      if (answerEvaluation) setLastAnswerFeedback(answerEvaluation);
+      setActiveDifficulty(nextDifficulty);
       setQuestionId(response.data.questionId);
       setQuestion(newQuestion);
 
@@ -272,9 +292,17 @@ function MockInterview() {
       return;
     }
 
-    // Keep the current answer until the next question is successfully generated.
-    // This prevents a failed request from losing the answer or duplicating it in history.
-    await getNextQuestion(currentResponse);
+    // Evaluate before generating the next question so the interviewer can adapt.
+    // Keep the current answer on screen if either request fails.
+    try {
+      setLoading(true);
+      const evaluationResponse = await api.post("/interview/evaluate", { questionId, answer });
+      await getNextQuestion(currentResponse, evaluationResponse.data.evaluation);
+    } catch (err) {
+      setError(err.response?.data?.message || "Unable to evaluate your answer. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   // ============================================================
@@ -313,6 +341,8 @@ function MockInterview() {
     setInterviewType("Technical");
     setQuestionType("Descriptive");
     setDifficulty("Medium");
+    setActiveDifficulty("Medium");
+    setLastAnswerFeedback(null);
     setExperienceLevel("Fresher");
     setQuestionCount(5);
     setFocusAreas([]);
@@ -614,7 +644,7 @@ function MockInterview() {
           </section>
 
           <div className="mb-3 flex shrink-0 flex-wrap items-center gap-2">
-            {[interviewType, questionType, difficulty].map((item) => (
+            {[interviewType, questionType, activeDifficulty].map((item) => (
               <span key={item} className="rounded-full border border-[#F1D5E0] bg-[#FCE5ED] px-3 py-1.5 text-[11px] font-bold text-[#670D2F]">{item}</span>
             ))}
             <span className="ml-auto hidden text-[11px] text-gray-400 sm:inline">Take your time and choose your best answer.</span>
@@ -630,6 +660,16 @@ function MockInterview() {
             </div>
 
             <div className="flex-1 px-5 py-4 sm:px-7 sm:py-5">
+              {lastAnswerFeedback && (
+                <div className="mb-4 rounded-xl border border-[#F1D5E0] bg-[#FFF7FA] p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-sm font-bold text-[#670D2F]">Previous answer feedback</p>
+                    <span className="rounded-full bg-[#FCE5ED] px-3 py-1 text-xs font-bold text-[#670D2F]">{lastAnswerFeedback.score}/10</span>
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-gray-700">{lastAnswerFeedback.feedback}</p>
+                  {lastAnswerFeedback.improvements?.length > 0 && <p className="mt-2 text-xs text-gray-600"><strong>Focus next:</strong> {lastAnswerFeedback.improvements.join(" · ")}</p>}
+                </div>
+              )}
               {questionType === "MCQ" && (
                 <div className="grid grid-cols-1 gap-2.5">
                   {options.length > 0 ? options.map((option, index) => (
