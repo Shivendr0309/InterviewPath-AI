@@ -167,6 +167,11 @@ function DashboardLayout({
       icon: <FaHistory />,
     },
     {
+      to: "/interview-analytics",
+      label: "Interview Analytics",
+      icon: <FaChartLine />,
+    },
+    {
       to: "/resume-analyzer",
       label: "Resume Analyzer",
       icon: <FaFileAlt />,
