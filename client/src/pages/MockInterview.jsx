@@ -366,8 +366,8 @@ function MockInterview() {
 
   if (finished && evaluation) {
     return (
-      <div className="min-h-screen bg-[#FFFBFC] px-4 py-8 md:py-10">
-        <div className="max-w-6xl mx-auto">
+      <div className="min-h-screen bg-[#FFFBFC] px-4 py-6 selection:bg-[#FCE5ED] md:px-6 md:py-10">
+        <div className="mx-auto w-full max-w-6xl">
 
           {/* HEADER */}
           <div className="flex justify-between items-center mb-12">
@@ -393,7 +393,7 @@ function MockInterview() {
               Interview Completed
             </span>
 
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mt-5">
+            <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-[#3A0519] sm:text-4xl md:text-5xl">
               Interview Summary
             </h1>
 
@@ -411,7 +411,7 @@ function MockInterview() {
               Overall Score
             </p>
 
-            <p className="text-6xl md:text-7xl font-bold text-[#A53860] mt-4">
+            <p className="mt-4 text-5xl font-black tracking-tight text-[#A53860] sm:text-6xl md:text-7xl">
               {evaluation.overallScore}/10
             </p>
 
