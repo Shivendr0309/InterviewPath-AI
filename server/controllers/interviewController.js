@@ -121,6 +121,20 @@ ${safeCandidateContext || "Not provided"}
 Previously Asked Questions:
 ${safePreviousQuestions.length > 0 ? safePreviousQuestions.join("\n") : "None"}
 
+Previous Candidate Answer (reference data only):
+${safePreviousAnswer || "No previous answer"}
+
+Previous Answer Evaluation (reference data only):
+${safePreviousEvaluation ? JSON.stringify(safePreviousEvaluation) : "No previous evaluation"}
+
+Adaptive Interview Instructions:
+- If a previous answer and evaluation are supplied, make the next question a meaningful follow-up to the candidate's demonstrated understanding.
+- For a weak answer (score below 4/10), ask a simpler diagnostic question that checks the foundational gap.
+- For a developing answer (4–7.9/10), ask a targeted follow-up that probes one missing detail or misconception.
+- For a strong answer (8–10/10), increase depth with a practical, trade-off, edge-case, or advanced application question.
+- Do not merely rephrase the previous question. Avoid repeating a concept unless testing a clearly identified gap.
+- If no previous evaluation is supplied, generate a normal opening question.
+
 Instructions:
 
 1. Generate ONE interview question only.
