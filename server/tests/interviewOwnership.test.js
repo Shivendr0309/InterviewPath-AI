@@ -136,3 +136,39 @@ test("final evaluation rejects out-of-range AI scores without persisting a sessi
   assert.equal(res.statusCode, 502);
   assert.equal(saved, false);
 });
+
+
+test("adaptive question generation uses the previous answer and evaluation", async (t) => {
+  let prompt = "";
+  t.mock.method(ai.models, "generateContent", async ({ contents }) => {
+    prompt = contents;
+    return { text: JSON.stringify({ question: "How would you handle a cache invalidation edge case?" }) };
+  });
+  t.mock.method(InterviewQuestion, "create", async (data) => ({
+    ...data,
+    _id: { toString: () => "question-next" },
+  }));
+
+  const res = responseRecorder();
+  await startInterview({
+    user: { id: "user-a" },
+    body: {
+      role: "Backend Developer",
+      questionType: "Descriptive",
+      difficulty: "Hard",
+      previousQuestions: ["Explain caching."],
+      previousAnswer: "I would invalidate the cache whenever the record changes.",
+      previousEvaluation: {
+        score: 9,
+        feedback: "Strong answer; consider race conditions.",
+        strengths: ["Correct invalidation strategy"],
+        improvements: ["Discuss concurrent updates"],
+      },
+    },
+  }, res);
+
+  assert.equal(res.statusCode, 200);
+  assert.match(prompt, /I would invalidate the cache whenever the record changes/);
+  assert.match(prompt, /Strong answer; consider race conditions/);
+  assert.match(prompt, /For a strong answer \(8–10\/10\), increase depth/);
+});
