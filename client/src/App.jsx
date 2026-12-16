@@ -190,6 +190,8 @@ function App() {
       {/* ================= CODELAB ================= */}
       <Route path="/coding-practice" element={<ProtectedRoute><CodeLab /></ProtectedRoute>} />
       <Route path="/coding-practice/history" element={<Navigate to="/coding-practice" replace />} />
+      <Route path="/history" element={<Navigate to="/interview-history" replace />} />
+      <Route path="/interview-community" element={<Navigate to="/interview-experiences" replace />} />
       <Route path="/coding-practice/:id" element={<Navigate to="/coding-practice" replace />} />
 
       {/* ================= ROLE EXPLORER ================= */}
