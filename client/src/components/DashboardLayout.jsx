@@ -47,7 +47,7 @@ function DashboardLayout({
     useState(false);
 
   // Keep the navigation sidebar visible only on the main dashboard.
-  const showSidebar = location.pathname === "/dashboard";
+  const showSidebar = true;
 
   // ================= NAVIGATION ACTIONS =================
 
@@ -344,7 +344,7 @@ function DashboardLayout({
         <div className="fixed inset-0 z-50 md:hidden">
 
           <div
-            className="absolute inset-0 bg-black/40"
+            className="absolute inset-0 bg-black/55 backdrop-blur-[2px]"
             onClick={() =>
               setMobileMenuOpen(false)
             }
@@ -443,7 +443,7 @@ function DashboardLayout({
 
         {/* ================= HEADER ================= */}
 
-        <header className="sticky top-0 z-30 bg-white border-b border-[var(--secondary)] px-4 md:px-6 py-4 flex items-center justify-between">
+        <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-white/90 px-4 py-3.5 backdrop-blur-xl md:px-7">
 
           <div className="flex items-center gap-3">
 
@@ -540,11 +540,11 @@ function DashboardLayout({
 
         {/* ================= PAGE CONTENT ================= */}
 
-        <div className="p-4 md:p-8 max-w-7xl mx-auto">
+        <div className="mx-auto w-full max-w-[1440px] p-4 md:p-7 lg:p-8">
 
           {subtitle && (
 
-            <p className="text-gray-500 mb-6 -mt-2 text-base md:text-lg">
+            <p className="mb-6 -mt-2 max-w-3xl text-sm leading-6 text-gray-500 md:text-base">
               {subtitle}
             </p>
 
