@@ -61,6 +61,8 @@ export const startInterview = async (req, res) => {
       experienceLevel,
       focusAreas = [],
       previousQuestions = [],
+      previousAnswer = "",
+      previousEvaluation = null,
     } = req.body;
 
     if (!role || typeof role !== "string" || role.trim().length > 120) {
@@ -74,6 +76,15 @@ export const startInterview = async (req, res) => {
     const safeCandidateContext = typeof candidateContext === "string" ? candidateContext.slice(0, 8000) : "";
     const safeFocusAreas = Array.isArray(focusAreas) ? focusAreas.filter((item) => typeof item === "string").slice(0, 12) : [];
     const safePreviousQuestions = Array.isArray(previousQuestions) ? previousQuestions.filter((item) => typeof item === "string").slice(-20) : [];
+    const safePreviousAnswer = typeof previousAnswer === "string" ? previousAnswer.slice(0, 6000) : "";
+    const safePreviousEvaluation = previousEvaluation && typeof previousEvaluation === "object"
+      ? {
+          score: normalizeScore(previousEvaluation.score),
+          feedback: typeof previousEvaluation.feedback === "string" ? previousEvaluation.feedback.slice(0, 1500) : "",
+          strengths: normalizeStringList(previousEvaluation.strengths, 5),
+          improvements: normalizeStringList(previousEvaluation.improvements, 5),
+        }
+      : null;
 
     const prompt = `
 You are an expert interviewer conducting a realistic job interview.
