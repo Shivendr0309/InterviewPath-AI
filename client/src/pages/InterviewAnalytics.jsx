@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FaArrowRight, FaChartLine, FaCheckCircle, FaBullseye,
-  FaExclamationCircle, FaMicrophone, FaTrophy
+  FaExclamationCircle, FaMicrophone, FaTrophy, FaRedoAlt
 } from "react-icons/fa";
 import DashboardLayout from "../components/DashboardLayout";
 import api from "../api/axios";
@@ -61,6 +61,7 @@ function InterviewAnalytics() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -69,7 +70,7 @@ function InterviewAnalytics() {
       .catch((err) => { if (active) setError(err.response?.data?.message || "Unable to load interview analytics."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [retryKey]);
 
   const summary = data?.summary;
   const trend = data?.scoreTrend || [];
@@ -82,8 +83,8 @@ function InterviewAnalytics() {
         <Link to="/mock-interview" className="inline-flex items-center gap-2 rounded-xl bg-[#670D2F] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#3A0519]">Start mock interview <FaArrowRight /></Link>
       </div>
 
-      {loading ? <div className="rounded-2xl border border-[#F1D5E0] bg-white p-10 text-center text-sm text-gray-500">Calculating your interview performance...</div>
-      : error ? <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">{error}</div>
+      {loading ? <div aria-live="polite" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[0,1,2,3].map((item) => <div key={item} className="animate-pulse rounded-2xl border border-[#F1D5E0] bg-white p-5"><div className="h-3 w-2/3 rounded bg-[#FCE5ED]" /><div className="mt-5 h-8 w-1/2 rounded bg-[#FFF0F5]" /><div className="mt-3 h-2 w-full rounded bg-[#FFF7FA]" /></div>)}</div>
+      : error ? <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700"><span>{error}</span><button type="button" onClick={() => { setError(""); setLoading(true); setRetryKey((value) => value + 1); }} className="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-white px-3 py-2 font-semibold hover:bg-red-100"><FaRedoAlt /> Try again</button></div>
       : !summary || summary.totalInterviews === 0 ? (
         <div className="rounded-2xl border border-[#F1D5E0] bg-white px-6 py-14 text-center">
           <FaMicrophone className="mx-auto text-3xl text-[#A53860]" />

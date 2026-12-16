@@ -366,8 +366,8 @@ function MockInterview() {
 
   if (finished && evaluation) {
     return (
-      <div className="min-h-screen bg-[#FFFBFC] px-4 py-8 md:py-10">
-        <div className="max-w-6xl mx-auto">
+      <div className="min-h-screen bg-[#FFFBFC] px-4 py-6 selection:bg-[#FCE5ED] md:px-6 md:py-10">
+        <div className="mx-auto w-full max-w-6xl">
 
           {/* HEADER */}
           <div className="flex justify-between items-center mb-12">
@@ -393,7 +393,7 @@ function MockInterview() {
               Interview Completed
             </span>
 
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mt-5">
+            <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-[#3A0519] sm:text-4xl md:text-5xl">
               Interview Summary
             </h1>
 
@@ -411,7 +411,7 @@ function MockInterview() {
               Overall Score
             </p>
 
-            <p className="text-6xl md:text-7xl font-bold text-[#A53860] mt-4">
+            <p className="mt-4 text-5xl font-black tracking-tight text-[#A53860] sm:text-6xl md:text-7xl">
               {evaluation.overallScore}/10
             </p>
 
@@ -1019,54 +1019,26 @@ function PracticeCard({
 // RESULT SECTION
 // ============================================================
 
-function ResultSection({
-  title,
-  subtitle,
-  items,
-}) {
+function ResultSection({ title, subtitle, items }) {
   return (
-    <div className="bg-white border border-[#F1D5E0] rounded-2xl p-6 md:p-7 mt-6">
-
+    <section className="mt-6 rounded-2xl border border-[#F1D5E0] bg-white p-5 shadow-[0_4px_18px_rgba(58,5,25,0.035)] sm:p-7">
       <div className="mb-5">
-
-        <h2 className="text-xl font-bold text-gray-900">
-          {title}
-        </h2>
-
-        <p className="text-sm text-gray-400 mt-1">
-          {subtitle}
-        </p>
-
+        <h2 className="text-lg font-extrabold text-[#3A0519] sm:text-xl">{title}</h2>
+        <p className="mt-1 text-sm text-gray-500">{subtitle}</p>
       </div>
-
-      <div className="space-y-3">
-
-        {items?.length ? (
-          items.map((item, index) => (
-            <div
-              key={index}
-              className="flex items-start gap-3 bg-[#FFFBFC] border border-[#FCE5ED] rounded-xl p-4 text-gray-700"
-            >
-
-              <span className="w-6 h-6 rounded-full bg-[#FCE5ED] text-[#670D2F] flex items-center justify-center text-xs shrink-0 font-bold">
-                {index + 1}
-              </span>
-
-              <span className="leading-relaxed">
-                {item}
-              </span>
-
-            </div>
-          ))
-        ) : (
-          <p className="text-gray-500">
-            No data available.
-          </p>
-        )}
-
-      </div>
-
-    </div>
+      {items?.length ? (
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {items.map((item, index) => (
+            <li key={index} className="flex items-start gap-3 rounded-xl border border-[#F7E8EE] bg-[#FFFBFC] p-4 text-sm leading-relaxed text-gray-700">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FCE5ED] text-[11px] font-bold text-[#670D2F]">{index + 1}</span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="rounded-xl bg-[#FFF7FA] px-4 py-5 text-sm text-gray-500">No specific points were returned for this section. Use the overall feedback and answer review for additional context.</p>
+      )}
+    </section>
   );
 }
 
@@ -1074,22 +1046,19 @@ function ResultSection({
 // SCORE CARD
 // ============================================================
 
-function ScoreCard({
-  title,
-  score,
-}) {
+function ScoreCard({ title, score }) {
+  const numericScore = Math.min(10, Math.max(0, Number(score) || 0));
   return (
-    <div className="bg-white border border-[#F1D5E0] rounded-2xl p-6 text-center">
-
-      <p className="text-gray-500 text-sm">
-        {title}
-      </p>
-
-      <p className="text-4xl font-bold text-[#A53860] mt-3">
-        {score ?? 0}/10
-      </p>
-
-    </div>
+    <section className="rounded-2xl border border-[#F1D5E0] bg-white p-5 shadow-[0_4px_18px_rgba(58,5,25,0.035)]">
+      <p className="text-sm font-semibold text-gray-600">{title}</p>
+      <div className="mt-3 flex items-end justify-between gap-3">
+        <p className="text-3xl font-black tabular-nums text-[#A53860]">{score ?? "—"}<span className="text-base font-semibold text-gray-400">/10</span></p>
+        <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">{numericScore >= 8 ? "Strong" : numericScore >= 6 ? "Developing" : "Needs practice"}</span>
+      </div>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#FCE5ED]" role="progressbar" aria-label={title} aria-valuemin={0} aria-valuemax={10} aria-valuenow={numericScore}>
+        <div className="h-full rounded-full bg-[#A53860] transition-[width] duration-500" style={{ width: `${numericScore * 10}%` }} />
+      </div>
+    </section>
   );
 }
 
