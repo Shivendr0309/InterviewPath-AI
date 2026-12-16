@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import api from "../api/axios";
 
@@ -43,6 +43,7 @@ function Dashboard() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const navigate = useNavigate();
+  const location = useLocation();
 
   // =====================================================
   // FETCH DASHBOARD DATA
@@ -249,18 +250,18 @@ function Dashboard() {
     },
     {
       name: "Interview Community",
-      path: "/interview-community",
+      path: "/interview-experiences",
       icon: <FaUsers />,
     },
     {
       name: "Interview History",
-      path: "/history",
+      path: "/interview-history",
       icon: <FaHistory />,
     },
   ];
 
   const recentItems = [
-    ...(latestInterviewRole ? [{ icon: <FaMicrophone />, title: `Mock interview · ${latestInterviewRole}`, detail: latestInterviewScore !== null ? `Latest score: ${latestInterviewScore}/10` : "Interview session recorded", to: "/history" }] : []),
+    ...(latestInterviewRole ? [{ icon: <FaMicrophone />, title: `Mock interview · ${latestInterviewRole}`, detail: latestInterviewScore !== null ? `Latest score: ${latestInterviewScore}/10` : "Interview session recorded", to: "/interview-history" }] : []),
     ...(dashboardData?.resume ? [{ icon: <FaFileAlt />, title: "Resume analysis", detail: atsScore > 0 ? `ATS score: ${atsScore}/100` : "Resume uploaded", to: "/resume-analyzer" }] : []),
     ...(studyPlanExists ? [{ icon: <FaRoute />, title: `Study plan · ${studyPlanTopic || "Your roadmap"}`, detail: `${studyPlanDays} days · ${studyPlanHours} hours/day`, to: "/study-planner" }] : []),
   ];
@@ -274,7 +275,7 @@ function Dashboard() {
   const filteredNavItems = navItems.filter((item) => item.name.toLowerCase().includes(searchQuery.toLowerCase()));
 
   return (
-    <div className="min-h-screen bg-[#FFFBFC] text-[#3A0519]">
+    <div className="min-h-screen bg-[#FFFBFC] text-[#3A0519] selection:bg-[#FCE5ED] selection:text-[#670D2F]">
       {mobileNavOpen && <button aria-label="Close navigation" onClick={() => setMobileNavOpen(false)} className="fixed inset-0 z-30 bg-black/40 md:hidden" />}
       <aside className={`fixed inset-y-0 left-0 z-40 flex flex-col bg-[#3A0519] text-white transition-all duration-300 ${mobileNavOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 ${sidebarOpen ? "w-[252px]" : "w-[76px]"}`}>
         <div className="flex h-[68px] shrink-0 items-center justify-between border-b border-white/10 px-4">
@@ -290,7 +291,7 @@ function Dashboard() {
         {sidebarOpen && <p className="px-5 pb-2 pt-6 text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">Workspace</p>}
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-3">
           {navItems.map((item) => {
-            const isActive = item.path === "/dashboard";
+            const isActive = location.pathname === item.path || (item.path !== "/dashboard" && location.pathname.startsWith(`${item.path}/`));
             return (
               <Link onClick={() => setMobileNavOpen(false)} key={item.name} to={item.path} title={!sidebarOpen ? item.name : ""} className={`flex items-center gap-3 rounded-xl px-3 py-3 transition ${isActive ? "bg-[#A53860] text-white shadow-sm" : "text-white/75 hover:bg-white/10 hover:text-white"} ${!sidebarOpen ? "justify-center" : ""}`}>
                 <span className="shrink-0 text-base">{item.icon}</span>
@@ -330,7 +331,7 @@ function Dashboard() {
           </div>
         </header>
 
-        <div className="mx-auto max-w-[1600px] space-y-5 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
+        <div className="mx-auto max-w-[1600px] space-y-5 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
           <section className="grid gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(340px,0.95fr)]">
             <div className="relative flex min-h-[220px] flex-col justify-center overflow-hidden rounded-[22px] border border-[#F5D8E3] bg-gradient-to-r from-[#FFF0F5] via-[#FCE5ED] to-[#F8DCE7] p-6 sm:p-7">
               <div className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full border-[28px] border-white/35" />
