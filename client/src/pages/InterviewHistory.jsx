@@ -1,19 +1,21 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { FaRedoAlt } from "react-icons/fa";
 import { FaMicrophone, FaHistory, FaChevronDown, FaChevronUp, FaCalendarAlt, FaBuilding, FaCheckCircle } from "react-icons/fa";
 import api from "../api/axios";
 import DashboardLayout from "../components/DashboardLayout";
 
-const formatDate = (value) => new Date(value).toLocaleString(undefined, {
+const formatDate = (value) => value && !Number.isNaN(new Date(value).getTime()) ? new Date(value).toLocaleString(undefined, {
   dateStyle: "medium",
   timeStyle: "short",
-});
+}) : "Date unavailable";
 
 function InterviewHistory() {
   const [sessions, setSessions] = useState([]);
   const [expandedId, setExpandedId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -29,7 +31,7 @@ function InterviewHistory() {
     };
     loadHistory();
     return () => { active = false; };
-  }, []);
+  }, [retryKey]);
 
   return (
     <DashboardLayout title="Interview History" subtitle="Review completed mock interviews, scores, and answer-level feedback.">
@@ -41,8 +43,8 @@ function InterviewHistory() {
         <Link to="/mock-interview" className="inline-flex items-center gap-2 rounded-xl bg-[#670D2F] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#3A0519]"><FaMicrophone /> Start an interview</Link>
       </div>
 
-      {loading && <div className="rounded-2xl border border-[#F1D5E0] bg-white p-8 text-center text-sm text-gray-500">Loading your interview history...</div>}
-      {!loading && error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
+      {loading && <div aria-live="polite" className="space-y-3">{[0,1,2].map((item) => <div key={item} className="animate-pulse rounded-2xl border border-[#F1D5E0] bg-white p-5"><div className="h-4 w-1/3 rounded bg-[#FCE5ED]" /><div className="mt-3 h-3 w-1/2 rounded bg-[#FFF0F5]" /></div>)}</div>}
+      {!loading && error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"><span>{error}</span><button type="button" onClick={() => { setError(""); setLoading(true); setRetryKey((value) => value + 1); }} className="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-white px-3 py-2 font-semibold text-red-700 hover:bg-red-100"><FaRedoAlt /> Try again</button></div>}
       {!loading && !error && sessions.length === 0 && (
         <div className="rounded-2xl border border-[#F1D5E0] bg-white px-6 py-14 text-center">
           <FaMicrophone className="mx-auto text-3xl text-[#A53860]" />
