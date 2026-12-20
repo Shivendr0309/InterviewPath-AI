@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   FaArrowLeft,
@@ -76,6 +76,99 @@ function MockInterview() {
 
   const [finished, setFinished] =
     useState(false);
+  const [draftId, setDraftId] = useState(null);
+  const [savedDrafts, setSavedDrafts] = useState([]);
+  const [draftSaving, setDraftSaving] = useState(false);
+  const [draftNotice, setDraftNotice] = useState("");
+  const draftSaveQueue = useRef(Promise.resolve());
+
+  useEffect(() => {
+    let active = true;
+    api.get("/interview/drafts")
+      .then((response) => { if (active) setSavedDrafts(response.data.drafts || []); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  const buildDraftPayload = (current = {}) => ({
+    role, company, jobDescription, candidateContext, interviewType, questionType,
+    difficulty, activeDifficulty, experienceLevel, questionCount, focusAreas,
+    questionId: current.questionId ?? questionId,
+    question: current.question ?? question,
+    options: current.options ?? options,
+    answer: current.answer ?? answer,
+    previousQuestions: current.previousQuestions ?? previousQuestions,
+    questionNumber: current.questionNumber ?? questionNumber,
+    responses: current.responses ?? history,
+    lastAnswerFeedback: current.lastAnswerFeedback ?? lastAnswerFeedback,
+  });
+
+  const persistDraft = (payload, id = draftId) => {
+    const save = async () => {
+      setDraftSaving(true);
+      try {
+        const response = id
+          ? await api.patch(`/interview/drafts/${id}`, payload)
+          : await api.post("/interview/drafts", payload);
+        const savedId = response.data.draft.id;
+        setDraftId(savedId);
+        setDraftNotice("Progress saved");
+        setSavedDrafts((prev) => [response.data.draft, ...prev.filter((item) => item.id !== savedId)].slice(0, 10));
+        return savedId;
+      } catch (err) {
+        setDraftNotice(err.response?.data?.message || "Could not save progress");
+        throw err;
+      } finally {
+        setDraftSaving(false);
+      }
+    };
+    const queuedSave = draftSaveQueue.current.then(save, save);
+    draftSaveQueue.current = queuedSave.catch(() => {});
+    return queuedSave;
+  };
+
+  useEffect(() => {
+    if (!draftId || !questionId || finished) return undefined;
+    const timeout = setTimeout(() => {
+      persistDraft(buildDraftPayload()).catch(() => {});
+    }, 900);
+    return () => clearTimeout(timeout);
+  }, [answer]);
+
+  const resumeDraft = async (id) => {
+    try {
+      setLoading(true);
+      setError("");
+      const response = await api.get(`/interview/drafts/${id}`);
+      const draft = response.data.draft;
+      setDraftId(draft.id);
+      setRole(draft.role || "");
+      setCompany(draft.company || "");
+      setJobDescription(draft.jobDescription || "");
+      setCandidateContext(draft.candidateContext || "");
+      setInterviewType(draft.interviewType || "Technical");
+      setQuestionType(draft.questionType || "Descriptive");
+      setDifficulty(draft.difficulty || "Medium");
+      setActiveDifficulty(draft.activeDifficulty || draft.difficulty || "Medium");
+      setExperienceLevel(draft.experienceLevel || "Fresher");
+      setQuestionCount(draft.questionCount || 5);
+      setFocusAreas(draft.focusAreas || []);
+      setQuestionId(draft.questionId);
+      setQuestion(draft.question);
+      setOptions(draft.options || []);
+      setAnswer(draft.answer || "");
+      setPreviousQuestions(draft.previousQuestions || []);
+      setQuestionNumber(draft.questionNumber || 1);
+      setHistory(draft.responses || []);
+      setLastAnswerFeedback(draft.lastAnswerFeedback || null);
+      setFinished(false);
+      setEvaluation(null);
+    } catch (err) {
+      setError(err.response?.data?.message || "Unable to resume this interview.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const toggleFocusArea = (area) => {
     setFocusAreas((prev) =>
@@ -135,6 +228,9 @@ function MockInterview() {
       setHistory([]);
       setEvaluation(null);
       setFinished(false);
+      setHistory([]);
+      setDraftId(null);
+      await persistDraft(buildDraftPayload({ questionId: response.data.questionId, question: newQuestion, options: response.data.options || [], answer: "", previousQuestions: [newQuestion], questionNumber: 1, responses: [], lastAnswerFeedback: null, activeDifficulty: difficulty }), null);
     } catch (err) {
       setError(
         err.response?.data?.message || err.message ||
@@ -203,7 +299,10 @@ function MockInterview() {
         newQuestion,
       ]);
 
-      setQuestionNumber((prev) => prev + 1);
+      const nextNumber = questionNumber + 1;
+      const nextHistory = responseToSave ? [...history, responseToSave] : history;
+      await persistDraft(buildDraftPayload({ questionId: response.data.questionId, question: newQuestion, options: response.data.options || [], answer: "", previousQuestions: [...previousQuestions, newQuestion], questionNumber: nextNumber, responses: nextHistory, activeDifficulty: nextDifficulty, lastAnswerFeedback: answerEvaluation || lastAnswerFeedback }));
+      setQuestionNumber(nextNumber);
       setAnswer("");
     } catch (err) {
       setError(
@@ -244,6 +343,11 @@ function MockInterview() {
       setEvaluation(response.data.evaluation);
 
       setFinished(true);
+      if (draftId) {
+        await api.delete(`/interview/drafts/${draftId}`).catch(() => {});
+        setDraftId(null);
+        setSavedDrafts((prev) => prev.filter((item) => item.id !== draftId));
+      }
       return true;
     } catch (err) {
       setError(
@@ -720,7 +824,7 @@ function MockInterview() {
               </div>
             </div>
           </main>
-          <p className="shrink-0 pt-2 text-center text-[10px] text-gray-400">Your answers stay in this session and are saved to interview history when you finish.</p>
+          <p className="shrink-0 pt-2 text-center text-[10px] text-gray-400">{draftSaving ? "Saving progress..." : draftNotice || "Your interview progress is saved automatically for up to 7 days."}</p>
         </div>
       </div>
     );
@@ -779,6 +883,22 @@ function MockInterview() {
           </div>
         </div>
 
+        {savedDrafts.length > 0 && (
+          <section className="mb-3 shrink-0 rounded-xl border border-[#F1D5E0] bg-white p-3">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#670D2F]">Continue a saved interview</h2>
+              <span className="text-[10px] text-gray-400">Saved for up to 7 days</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {savedDrafts.map((draft) => (
+                <button key={draft.id} type="button" onClick={() => resumeDraft(draft.id)} disabled={loading} className="rounded-lg border border-[#F1D5E0] bg-[#FFF7FA] px-3 py-2 text-left text-xs text-[#670D2F] hover:border-[#A53860] disabled:opacity-50">
+                  <span className="block font-bold">{draft.role}</span>
+                  <span className="mt-1 block text-[10px] text-gray-500">{draft.questionNumber}/{draft.questionCount} questions · {draft.interviewType}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
         <section className="mb-3 shrink-0">
           <div className="mb-2 flex items-center justify-between gap-2">
             <h2 className="text-xs font-bold uppercase tracking-wider text-[#670D2F]">Quick-start templates</h2>
