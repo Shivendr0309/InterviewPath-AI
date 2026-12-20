@@ -137,7 +137,7 @@ function MockInterview() {
       setFinished(false);
     } catch (err) {
       setError(
-        err.response?.data?.message ||
+        err.response?.data?.message || err.message ||
           "Unable to start the interview."
       );
     } finally {
@@ -207,7 +207,7 @@ function MockInterview() {
       setAnswer("");
     } catch (err) {
       setError(
-        err.response?.data?.message ||
+        err.response?.data?.message || err.message ||
           "Unable to generate the next question."
       );
     } finally {
@@ -247,7 +247,7 @@ function MockInterview() {
       return true;
     } catch (err) {
       setError(
-        err.response?.data?.message ||
+        err.response?.data?.message || err.message ||
           "Failed to generate final interview evaluation."
       );
       return false;
