@@ -32,7 +32,7 @@ test("draft save rejects invalid question IDs before database access", async () 
 
 test("draft save verifies current question belongs to the authenticated user", async (t) => {
   let filter;
-  t.mock.method(InterviewQuestion, "findOne", async (query) => { filter = query; return null; });
+  t.mock.method(InterviewQuestion, "findOne", (query) => { filter = query; return { select: async () => null }; });
   const res = responseRecorder();
   await saveInterviewDraft({ user: { id: "507f1f77bcf86cd799439099" }, body: validPayload, params: {} }, res);
   assert.deepEqual(filter, { _id: validPayload.questionId, userId: "507f1f77bcf86cd799439099" });
