@@ -62,7 +62,7 @@ const interviewQuestionSchema = new mongoose.Schema(
     createdAt: {
       type: Date,
       default: Date.now,
-      expires: 60 * 60,
+      expires: 7 * 24 * 60 * 60,
     },
   }
 );
