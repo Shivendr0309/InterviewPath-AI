@@ -407,7 +407,7 @@ export const finalEvaluation = async (req, res) => {
     const validResponses = responses.every((item) =>
       item && typeof item === "object" &&
       typeof item.questionId === "string" &&
-      /^[a-f\\d]{24}$/i.test(item.questionId) &&
+      /^[a-f\d]{24}$/i.test(item.questionId) &&
       typeof item.answer === "string" &&
       item.answer.trim().length > 0 &&
       item.answer.length <= 10000
