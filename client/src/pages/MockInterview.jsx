@@ -117,6 +117,9 @@ function MockInterview() {
       );
 
       const newQuestion = response.data.question;
+      if (!response.data.questionId || typeof newQuestion !== "string" || !newQuestion.trim()) {
+        throw new Error("The AI did not return a valid first question. Please try again.");
+      }
 
       setActiveDifficulty(difficulty);
       setLastAnswerFeedback(null);
@@ -183,6 +186,9 @@ function MockInterview() {
       );
 
       const newQuestion = response.data.question;
+      if (!response.data.questionId || typeof newQuestion !== "string" || !newQuestion.trim()) {
+        throw new Error("The AI did not return a valid next question. Your answer is still here; please retry.");
+      }
 
       if (responseToSave) setHistory((prev) => [...prev, responseToSave]);
       if (answerEvaluation) setLastAnswerFeedback(answerEvaluation);
@@ -229,6 +235,7 @@ function MockInterview() {
           questionType,
           difficulty,
           experienceLevel,
+          questionCount,
           focusAreas,
           responses,
         }
@@ -713,7 +720,7 @@ function MockInterview() {
               </div>
             </div>
           </main>
-          <p className="shrink-0 pt-2 text-center text-[10px] text-gray-400">Your progress is saved as you submit each answer.</p>
+          <p className="shrink-0 pt-2 text-center text-[10px] text-gray-400">Your answers stay in this session and are saved to interview history when you finish.</p>
         </div>
       </div>
     );
