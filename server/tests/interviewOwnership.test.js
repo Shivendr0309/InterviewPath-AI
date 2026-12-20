@@ -20,9 +20,9 @@ test("answer evaluation looks up a question within the authenticated user's scop
   const res = responseRecorder();
   await evaluateAnswer({
     user: { id: "user-a" },
-    body: { questionId: "question-from-user-b", answer: "My answer" },
+    body: { questionId: "507f1f77bcf86cd799439011", answer: "My answer" },
   }, res);
-  assert.deepEqual(query, { _id: "question-from-user-b", userId: "user-a" });
+  assert.deepEqual(query, { _id: "507f1f77bcf86cd799439011", userId: "user-a" });
   assert.equal(res.statusCode, 404);
 });
 
@@ -33,8 +33,8 @@ test("final evaluation rejects duplicate question IDs before loading questions",
     body: {
       role: "Software Engineer",
       responses: [
-        { questionId: "same-question", answer: "First answer" },
-        { questionId: "same-question", answer: "Second answer" },
+        { questionId: "507f1f77bcf86cd799439012", answer: "First answer" },
+        { questionId: "507f1f77bcf86cd799439012", answer: "Second answer" },
       ],
     },
   }, res);
@@ -48,7 +48,7 @@ test("final evaluation rejects empty or oversized answers", async () => {
     user: { id: "user-a" },
     body: {
       role: "Software Engineer",
-      responses: [{ questionId: "question-1", answer: " " }],
+      responses: [{ questionId: "507f1f77bcf86cd799439013", answer: " " }],
     },
   }, res);
   assert.equal(res.statusCode, 400);
@@ -66,11 +66,11 @@ test("final evaluation rejects questions that do not belong to the authenticated
     user: { id: "user-a" },
     body: {
       role: "Software Engineer",
-      responses: [{ questionId: "question-from-user-b", answer: "My answer" }],
+      responses: [{ questionId: "507f1f77bcf86cd799439011", answer: "My answer" }],
     },
   }, res);
   assert.deepEqual(query, {
-    _id: { $in: ["question-from-user-b"] },
+    _id: { $in: ["507f1f77bcf86cd799439011"] },
     userId: "user-a",
   });
   assert.equal(res.statusCode, 400);
@@ -99,7 +99,12 @@ test("question generation rejects malformed MCQ options before saving", async (t
 
 test("final evaluation rejects out-of-range AI scores without persisting a session", async (t) => {
   t.mock.method(InterviewQuestion, "find", async () => [{
-    _id: { toString: () => "question-1" },
+    _id: { toString: () => "507f1f77bcf86cd799439013" },
+    role: "Software Engineer",
+    company: "",
+    interviewType: "Technical",
+    questionType: "Descriptive",
+    experienceLevel: "Fresher",
     question: "Explain a hash map.",
     options: [],
     correctAnswer: null,
@@ -130,7 +135,7 @@ test("final evaluation rejects out-of-range AI scores without persisting a sessi
     user: { id: "user-a" },
     body: {
       role: "Software Engineer",
-      responses: [{ questionId: "question-1", answer: "A hash map stores key-value pairs." }],
+      responses: [{ questionId: "507f1f77bcf86cd799439013", answer: "A hash map stores key-value pairs." }],
     },
   }, res);
   assert.equal(res.statusCode, 502);
